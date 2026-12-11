@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="yo-NG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" href="brand/itf-logo.png">
+<title>U04 · Ìfihàn sí Àwọn Ètò Solar Photovoltaic — ITF-SUPA Skill-Up Artisans</title>
+<style>
+/* ── ITF-SUPA training-bay chassis · tokens injected from registry/clients/itf/brand.json ── */
+:root{
+  --itf-primary:#028543;
+  --itf-primary-rgb:2,133,67;
+  --itf-primary-dark:#016237;
+  --itf-primary-dark-rgb:1,98,55;
+  --itf-accent:#D8813C;
+  --itf-accent-rgb:216,129,60;
+  --itf-accent-deep:#A65E1E;
+  --itf-accent-deep-rgb:166,94,30;
+  --itf-accent-soft:#FBF0DA;
+  --itf-accent-soft-rgb:251,240,218;
+  --itf-surface:#FAF6EE;
+  --itf-surface-rgb:250,246,238;
+  --itf-ink:#17251C;
+  --itf-ink-rgb:23,37,28;
+  --itf-success:#1E7E34;
+  --itf-success-rgb:30,126,52;
+  --itf-danger:#D02A32;
+  --itf-danger-rgb:208,42,50;
+  --itf-danger-brand:#EC313A;
+  --itf-danger-brand-rgb:236,49,58;
+  --itf-warning:#A65E1E;
+  --itf-warning-rgb:166,94,30;
+  --itf-info:#0B5CAD;
+  --itf-info-rgb:11,92,173;
+  --itf-paper:#FFFFFF;
+  --itf-line:#E4DCC9;
+  --itf-muted:#5A6B60;
+  --itf-stage:#0E241A;
+  --itf-stage-deep:#081710;
+  --itf-font:"Segoe UI",system-ui,-apple-system,Roboto,Ubuntu,Cantarell,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--itf-stage-deep);font-family:var(--itf-font);color:var(--itf-ink)}
+#letterbox{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#player{position:relative;width:1280px;height:720px;flex-shrink:0;background:var(--itf-surface);
+  transform-origin:center center;box-shadow:0 10px 60px rgba(0,0,0,.5);overflow:hidden}
+
+/* ── slim dual-logo brand band ── */
+#brandBand{position:absolute;top:0;left:0;right:0;height:52px;z-index:20;
+  background:linear-gradient(90deg,var(--itf-primary-dark),var(--itf-primary) 160%);
+  display:flex;align-items:center;gap:14px;padding:0 18px;border-bottom:2px solid var(--itf-accent)}
+#brandBand .lockup{display:flex;align-items:center;gap:9px;flex-shrink:0}
+#brandBand .lockup img{height:32px;width:auto;background:var(--itf-paper);border-radius:7px;padding:2px}
+#brandBand .lockup .rule{width:1px;height:26px;background:rgba(var(--itf-paper-rgb),.4)}
+#brandBand .band-title{flex:1;text-align:center;color:var(--itf-paper);font-weight:600;font-size:14.5px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#brandBand .band-code{color:var(--itf-accent-soft);font-size:12px;font-weight:600;flex-shrink:0;letter-spacing:.4px}
+
+/* ── full-bleed cinematic stage ── */
+#stage{position:absolute;top:52px;left:0;right:0;height:604px;background:var(--itf-stage);overflow:hidden}
+.screen-container{position:absolute;inset:0;opacity:0;transition:opacity .35s ease}
+.screen-container.active{opacity:1}
+
+/* ── ìlà ìlọsíwájú káàdì iṣẹ́ ní ìsàlẹ̀ ── */
+#jobStrip{position:absolute;left:0;right:0;bottom:0;height:64px;z-index:20;background:var(--itf-paper);
+  border-top:3px solid var(--itf-accent);display:flex;align-items:center;gap:12px;padding:0 16px}
+#jobStrip .nav{min-width:118px;height:48px;border:none;border-radius:10px;font-family:inherit;
+  font-weight:700;font-size:13.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;
+  transition:filter .15s,opacity .15s}
+#jobStrip .nav.next{background:var(--itf-accent);color:var(--itf-paper)}
+#jobStrip .nav.prev{background:var(--itf-accent-soft);color:var(--itf-accent-deep);border:1px solid var(--itf-line)}
+#jobStrip .nav:hover:not(:disabled){filter:brightness(1.07)}
+#jobStrip .nav:disabled{opacity:.4;cursor:default}
+.strip-mid{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.chips{display:flex;gap:6px;justify-content:center}
+.chipsec{font-family:inherit;font-size:11.5px;font-weight:700;padding:5px 11px;border-radius:20px;cursor:pointer;
+  background:var(--itf-accent-soft);color:var(--itf-accent-deep);border:1px solid var(--itf-line);transition:all .2s}
+.chipsec:hover{border-color:var(--itf-accent)}
+.chipsec.on{background:var(--itf-primary);color:var(--itf-paper);border-color:var(--itf-primary)}
+.chipsec.peek{border-color:var(--itf-accent);box-shadow:0 0 0 2px rgba(var(--itf-accent-rgb),.35)}
+/* ── àtòjọ apá: tẹ àmì kan, àwọn ibòjú rẹ̀ ń pilẹ̀; yan ọ̀kan, ó ń pilẹ̀ padà ── */
+#outlinePanel{position:absolute;left:50%;bottom:76px;width:872px;max-width:calc(100% - 40px);z-index:40;
+  background:var(--itf-paper);border:1.5px solid var(--itf-line);border-top:4px solid var(--itf-accent);
+  border-radius:16px;box-shadow:0 22px 60px rgba(var(--itf-ink-rgb),.35);
+  transform:translate(-50%,18px);opacity:0;pointer-events:none;visibility:hidden;
+  transition:transform .3s cubic-bezier(.22,.9,.3,1),opacity .24s ease,visibility 0s linear .3s;
+  display:flex;flex-direction:column}
+#outlinePanel.open{transform:translate(-50%,0);opacity:1;pointer-events:auto;visibility:visible;
+  transition:transform .3s cubic-bezier(.22,.9,.3,1),opacity .24s ease}
+.ol-caret{position:absolute;bottom:-7px;width:12px;height:12px;background:var(--itf-paper);
+  border-right:1.5px solid var(--itf-line);border-bottom:1.5px solid var(--itf-line);transform:rotate(45deg);margin-left:-6px}
+.ol-head{display:flex;align-items:center;gap:14px;padding:14px 18px 10px;flex-shrink:0}
+.ol-kicker{display:block;font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--itf-accent-deep);margin-bottom:3px}
+.ol-head h3{font-size:17px;font-weight:800;color:var(--itf-primary-dark);line-height:1.2}
+#olCount{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--itf-muted);white-space:nowrap}
+#olClose{width:44px;height:44px;flex-shrink:0;border:1.5px solid var(--itf-line);border-radius:10px;background:var(--itf-accent-soft);
+  color:var(--itf-accent-deep);font-size:17px;font-weight:800;cursor:pointer;transition:all .15s}
+#olClose:hover{border-color:var(--itf-accent);filter:brightness(1.05)}
+.ol-list{overflow-y:auto;overscroll-behavior:contain;padding:2px 12px 10px;display:flex;flex-direction:column;gap:6px;
+  max-height:252px;scrollbar-width:thin;scrollbar-color:var(--itf-accent) var(--itf-accent-soft)}
+.ol-list::-webkit-scrollbar{width:10px}
+.ol-list::-webkit-scrollbar-track{background:var(--itf-accent-soft);border-radius:5px;margin:2px 0}
+.ol-list::-webkit-scrollbar-thumb{background:var(--itf-accent);border-radius:5px;border:2px solid var(--itf-accent-soft)}
+.ol-list::-webkit-scrollbar-thumb:hover{background:var(--itf-accent-deep)}
+.ol-item{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:7px 12px;text-align:left;
+  font-family:inherit;background:#fff;border:1.5px solid var(--itf-line);border-radius:12px;cursor:pointer;
+  transition:border-color .15s,background .15s,transform .15s}
+.ol-item:hover{border-color:var(--itf-accent);transform:translateX(3px)}
+.ol-item:focus-visible{outline:2px solid var(--itf-accent);outline-offset:2px}
+.ol-item .ol-n{flex-shrink:0;width:34px;height:34px;border-radius:9px;background:var(--itf-accent-soft);color:var(--itf-accent-deep);
+  font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.ol-item .ol-t{flex:1;min-width:0;font-size:13px;font-weight:700;color:var(--itf-ink);line-height:1.3;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ol-item .ol-tag{flex-shrink:0;font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;
+  padding:4px 9px;border-radius:999px;background:rgba(var(--itf-primary-rgb),.08);color:var(--itf-primary-dark);border:1px solid rgba(var(--itf-primary-rgb),.25)}
+.ol-item .ol-tag.video{background:rgba(var(--itf-info-rgb),.08);color:var(--itf-info);border-color:rgba(var(--itf-info-rgb),.3)}
+.ol-item .ol-tag.demo{background:rgba(var(--itf-accent-rgb),.12);color:var(--itf-accent-deep);border-color:rgba(var(--itf-accent-rgb),.4)}
+.ol-item .ol-tag.quiz{background:rgba(var(--itf-danger-rgb),.07);color:var(--itf-danger);border-color:rgba(var(--itf-danger-rgb),.3)}
+.ol-item .ol-v{flex-shrink:0;width:18px;font-size:13px;font-weight:800;color:var(--itf-success);text-align:center}
+.ol-item.now{border-color:var(--itf-primary);background:rgba(var(--itf-success-rgb),.06)}
+.ol-item.now .ol-n{background:var(--itf-primary);color:var(--itf-paper)}
+.ol-item .ol-now{flex-shrink:0;font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--itf-paper);
+  background:var(--itf-primary);border-radius:999px;padding:4px 10px}
+.ol-foot{flex-shrink:0;display:flex;align-items:center;gap:12px;padding:9px 18px;border-top:1px solid var(--itf-line);
+  background:var(--itf-accent-soft);border-radius:0 0 14px 14px;font-size:11px;font-weight:700;color:var(--itf-accent-deep)}
+#olVisited{margin-left:auto;color:var(--itf-primary-dark)}
+@keyframes olIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+#outlinePanel.open .ol-item{animation:olIn .32s ease both}
+@media (prefers-reduced-motion:reduce){#outlinePanel,.ol-item{transition:none!important;animation:none!important}}
+.strip-status{display:flex;align-items:center;gap:9px;width:100%;max-width:520px}
+#screenStatus{font-size:10.5px;font-weight:700;color:var(--itf-muted);white-space:nowrap}
+.prog{flex:1;height:4px;border-radius:2px;background:var(--itf-line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;border-radius:2px;background:linear-gradient(90deg,var(--itf-accent),var(--itf-primary));transition:width .4s}
+#pctText{font-size:10.5px;font-weight:700;color:var(--itf-muted);min-width:28px;text-align:right}
+.strip-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+#btnPlay,#btnTranscript{height:48px;border-radius:10px;font-family:inherit;font-weight:700;font-size:13px;cursor:pointer;
+  display:flex;align-items:center;gap:7px;padding:0 14px;transition:filter .15s,opacity .15s}
+#btnPlay{background:var(--itf-primary);color:var(--itf-paper);border:none;min-width:96px;justify-content:center}
+#btnPlay:hover:not(:disabled){filter:brightness(1.08)}
+#btnPlay:disabled{opacity:.45;cursor:not-allowed}
+#btnPlay svg{width:15px;height:15px;fill:currentColor;stroke:none}
+#btnTranscript{background:var(--itf-paper);color:var(--itf-primary-dark);border:1.5px solid var(--itf-line)}
+#btnTranscript:hover{border-color:var(--itf-primary)}
+#btnTranscript svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ── ìbòjú àkọsílẹ̀ ọ̀rọ̀ ── */
+#transcriptOverlay{position:absolute;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
+  background:rgba(var(--itf-ink-rgb),.55)}
+#transcriptOverlay.open{display:flex}
+.transcript-panel{width:880px;max-height:560px;background:var(--itf-paper);border-radius:16px;overflow:hidden;
+  border-top:5px solid var(--itf-accent);box-shadow:0 18px 60px rgba(0,0,0,.35);display:flex;flex-direction:column}
+.transcript-head{display:flex;align-items:center;gap:12px;padding:16px 24px;border-bottom:1px solid var(--itf-line)}
+.transcript-head .tt{flex:1;font-size:15px;font-weight:800;color:var(--itf-primary-dark)}
+#transcriptClose{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--itf-line);background:var(--itf-paper);
+  color:var(--itf-ink);font-size:17px;font-weight:700;cursor:pointer;font-family:inherit}
+#transcriptClose:hover{border-color:var(--itf-danger);color:var(--itf-danger)}
+#transcriptBody{padding:20px 26px 24px;font-size:15.5px;line-height:1.62;color:var(--itf-ink);overflow:hidden}
+
+/* ── title screen ── */
+.title-screen{position:absolute;inset:0;overflow:hidden;background:linear-gradient(150deg,var(--itf-primary) 0%,var(--itf-primary-dark) 70%,var(--itf-stage) 100%)}
+.title-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.5}
+.title-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(var(--itf-ink-rgb),.38) 0%,rgba(var(--itf-ink-rgb),.66) 46%,rgba(var(--itf-ink-rgb),.84) 100%)}
+.title-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px 60px;text-align:center}
+.title-lockup{display:flex;align-items:center;gap:14px;background:var(--itf-paper);border-radius:12px;padding:9px 18px}
+.title-lockup img{height:48px;width:auto}
+.title-lockup .rule{width:1px;height:40px;background:var(--itf-line)}
+.title-eyebrow{display:flex;align-items:center;gap:12px;color:var(--itf-accent-soft);font-size:12.5px;font-weight:800;letter-spacing:2.4px;text-transform:uppercase}
+.title-eyebrow .tr{width:36px;height:2px;background:var(--itf-accent)}
+.title-heading{font-size:42px;font-weight:800;color:var(--itf-paper);line-height:1.12;max-width:980px;letter-spacing:-.4px}
+.title-lead{font-size:16px;color:var(--itf-paper);font-weight:600;text-shadow:0 1px 10px rgba(var(--itf-ink-rgb),.6)}
+.title-meta{display:flex;gap:10px;margin-top:4px}
+.title-meta span{font-size:12px;font-weight:700;color:var(--itf-accent-soft);border:1px solid rgba(var(--itf-paper-rgb),.35);border-radius:999px;padding:7px 15px;background:rgba(var(--itf-paper-rgb),.08)}
+.title-cta{margin-top:12px;min-height:64px;border:none;border-radius:14px;background:var(--itf-accent);color:var(--itf-paper);
+  font-family:inherit;font-size:16.5px;font-weight:800;padding:0 34px;cursor:pointer;display:flex;align-items:center;gap:11px;
+  box-shadow:0 8px 26px rgba(var(--itf-ink-rgb),.35);transition:filter .15s,transform .15s}
+.title-cta:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.title-cta svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+
+/* ── àwọn ibòjú fídíò ── */
+.video-screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--itf-stage)}
+.video-area{position:relative;flex:1;min-height:0;background:var(--itf-stage-deep)}
+.video-area video{width:100%;height:100%;object-fit:contain;display:block;background:var(--itf-stage-deep)}
+.video-poster{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;
+  background:linear-gradient(150deg,var(--itf-primary) 0%,var(--itf-primary-dark) 65%,var(--itf-stage) 100%);text-align:center;padding:24px}
+.video-poster.hidden{display:none}
+.pose-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%}
+.pose-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(var(--itf-ink-rgb),.12) 0%,rgba(var(--itf-ink-rgb),.42) 55%,rgba(var(--itf-ink-rgb),.84) 100%)}
+.video-poster.pose{background:transparent}
+.video-poster.pose .vtitle{text-shadow:0 2px 14px rgba(var(--itf-ink-rgb),.75)}
+.video-poster.pose .vlead{text-shadow:0 1px 10px rgba(var(--itf-ink-rgb),.7)}
+.video-poster.pose .vhint{color:var(--itf-paper);text-shadow:0 1px 8px rgba(var(--itf-ink-rgb),.7)}
+.video-poster .vmarks{display:flex;align-items:center;gap:12px;background:var(--itf-paper);border-radius:11px;padding:7px 15px}
+.video-poster .vmarks img{height:40px;width:auto}
+.video-poster .vmarks .rule{width:1px;height:32px;background:var(--itf-line)}
+.video-poster .vtitle{font-size:24px;font-weight:800;color:var(--itf-paper)}
+.video-poster .vlead{font-size:14px;color:rgba(var(--itf-paper-rgb),.82)}
+.video-play-circle{width:84px;height:84px;border-radius:50%;border:none;background:var(--itf-accent);color:var(--itf-paper);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 8px 30px rgba(var(--itf-ink-rgb),.4);transition:transform .15s,filter .15s}
+.video-play-circle:hover{transform:scale(1.06);filter:brightness(1.08)}
+.video-play-circle svg{width:34px;height:34px;fill:currentColor;margin-left:5px}
+.video-poster .vhint{font-size:12px;font-weight:700;color:var(--itf-accent-soft);letter-spacing:1.4px;text-transform:uppercase}
+.video-missing{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  background:linear-gradient(150deg,var(--itf-primary) 0%,var(--itf-primary-dark) 65%,var(--itf-stage) 100%);text-align:center;padding:26px 90px}
+.video-missing .vmarks{display:flex;align-items:center;gap:12px;background:var(--itf-paper);border-radius:11px;padding:7px 15px}
+.video-missing .vmarks img{height:38px;width:auto}
+.video-missing .vmarks .rule{width:1px;height:30px;background:var(--itf-line)}
+.video-missing .vm-title{font-size:21px;font-weight:800;color:var(--itf-paper)}
+.video-missing .vm-note{font-size:13px;font-weight:700;color:var(--itf-accent-soft);border:1px solid rgba(var(--itf-paper-rgb),.35);border-radius:999px;padding:6px 15px}
+.video-missing .vm-text{font-size:13.5px;line-height:1.55;color:rgba(var(--itf-paper-rgb),.88);max-width:900px}
+.video-info-bar{height:58px;flex-shrink:0;background:var(--itf-paper);border-top:1px solid var(--itf-line);display:flex;align-items:center;gap:14px;padding:0 24px}
+.video-info-bar .vt{font-size:14.5px;font-weight:800;color:var(--itf-primary-dark);white-space:nowrap}
+.video-info-bar .vl{font-size:12.5px;color:var(--itf-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ── àwọn ibòjú widget ── */
+.widget-body{position:absolute;inset:0;overflow:hidden}
+.widget-inner{width:1280px;height:720px;transform-origin:top left;flex-shrink:0}
+.widget-fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  background:var(--itf-surface);color:var(--itf-muted);font-size:14px;text-align:center;padding:40px}
+.widget-fallback svg{width:40px;height:40px;fill:none;stroke:var(--itf-accent-deep);stroke-width:1.6;stroke-linecap:round}
+.spinner{width:38px;height:38px;border-radius:50%;border:3px solid var(--itf-line);border-top-color:var(--itf-primary);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── àwọn ibòjú ìdánwò ── */
+.quiz-screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--itf-surface);padding:16px 30px 14px}
+.quiz-topbar{display:flex;align-items:center;gap:14px;height:40px;flex-shrink:0}
+.quiz-topbar .qt{font-size:15.5px;font-weight:800;color:var(--itf-primary-dark);white-space:nowrap}
+.quiz-topbar .qsub{font-size:11.5px;font-weight:700;color:var(--itf-accent-deep);background:var(--itf-accent-soft);border-radius:999px;padding:4px 11px;white-space:nowrap}
+.quiz-dots{display:flex;gap:6px;flex:1;justify-content:flex-end;align-items:center}
+.qdot{width:13px;height:13px;border-radius:50%;background:var(--itf-line);border:2px solid transparent;flex-shrink:0}
+.qdot.current{border-color:var(--itf-accent-deep);background:var(--itf-accent-soft)}
+.qdot.correct{background:var(--itf-success)}
+.qdot.wrong{background:var(--itf-danger)}
+.quiz-body{flex:1;min-height:0;display:flex;flex-direction:column;padding-top:8px}
+.quiz-q{font-size:17px;font-weight:700;color:var(--itf-ink);line-height:1.35;margin-bottom:10px}
+.quiz-q .qhint{display:block;font-size:12px;font-weight:600;color:var(--itf-muted);font-style:italic;margin-top:3px}
+.quiz-opts{display:flex;flex-direction:column;gap:8px}
+.quiz-opts.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qopt{min-height:64px;display:flex;align-items:center;gap:12px;text-align:left;background:var(--itf-paper);
+  border:1.5px solid var(--itf-line);border-radius:12px;padding:9px 16px;font-family:inherit;font-size:14px;font-weight:600;
+  color:var(--itf-ink);cursor:pointer;transition:border-color .15s,background .15s;line-height:1.35}
+.qopt:hover:not(:disabled){border-color:var(--itf-primary)}
+.qopt .mark{width:26px;height:26px;border-radius:8px;border:2px solid var(--itf-line);flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.qopt .mark svg{width:14px;height:14px;fill:none;stroke:var(--itf-paper);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.qopt.selected{border-color:var(--itf-primary);background:rgba(var(--itf-primary-rgb),.07)}
+.qopt.selected .mark{border-color:var(--itf-primary);background:var(--itf-primary)}
+.qopt.selected .mark svg{opacity:1}
+.qopt.correct-reveal{border-color:var(--itf-success);background:rgba(var(--itf-success-rgb),.09)}
+.qopt.correct-reveal .mark{border-color:var(--itf-success);background:var(--itf-success)}
+.qopt.correct-reveal .mark svg{opacity:1}
+.qopt.wrong-reveal{border-color:var(--itf-danger);background:rgba(var(--itf-danger-rgb),.07)}
+.qopt.wrong-reveal .mark{border-color:var(--itf-danger);background:var(--itf-danger)}
+.qopt.wrong-reveal .mark svg{opacity:1}
+.qopt:disabled{cursor:default}
+.quiz-feedback{margin-top:10px;border-radius:12px;padding:11px 16px;font-size:13.5px;line-height:1.45;display:none;flex-shrink:0}
+.quiz-feedback.show{display:block}
+.quiz-feedback.good{background:rgba(var(--itf-success-rgb),.1);border:1.5px solid var(--itf-success);color:var(--itf-ink)}
+.quiz-feedback.bad{background:rgba(var(--itf-danger-rgb),.07);border:1.5px solid var(--itf-danger);color:var(--itf-ink)}
+.quiz-feedback b.ok{color:var(--itf-success)}
+.quiz-feedback b.no{color:var(--itf-danger)}
+.quiz-foot{height:58px;flex-shrink:0;display:flex;align-items:center;gap:10px;border-top:1px solid var(--itf-line);margin-top:8px}
+.quiz-foot .spacer{flex:1}
+.qbtn{min-height:48px;border:none;border-radius:11px;font-family:inherit;font-size:14px;font-weight:800;padding:0 22px;cursor:pointer;transition:filter .15s,opacity .15s}
+.qbtn:hover:not(:disabled){filter:brightness(1.07)}
+.qbtn:disabled{opacity:.4;cursor:not-allowed}
+.qbtn.primary{background:var(--itf-primary);color:var(--itf-paper)}
+.qbtn.accent{background:var(--itf-accent);color:var(--itf-paper)}
+.qbtn.ghost{background:var(--itf-paper);color:var(--itf-primary-dark);border:1.5px solid var(--itf-line)}
+/* classify */
+.qclassify-pool{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.qchip{min-height:52px;border-radius:11px;border:1.5px solid var(--itf-line);background:var(--itf-paper);font-family:inherit;
+  font-size:13px;font-weight:700;color:var(--itf-ink);padding:8px 14px;cursor:pointer;transition:all .15s;line-height:1.3}
+.qchip:hover{border-color:var(--itf-accent)}
+.qchip.selected{border-color:var(--itf-accent-deep);background:var(--itf-accent-soft);box-shadow:0 0 0 2px rgba(var(--itf-accent-rgb),.35)}
+.qclassify-bins{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1;min-height:0}
+.qbucket{border:2px dashed var(--itf-line);border-radius:14px;background:var(--itf-paper);padding:10px 14px;cursor:pointer;
+  display:flex;flex-direction:column;gap:7px;transition:border-color .15s,background .15s;font-family:inherit;text-align:left}
+.qbucket:hover{border-color:var(--itf-primary)}
+.qbucket.armed{border-color:var(--itf-accent);background:var(--itf-accent-soft)}
+.qbucket .bt{font-size:14px;font-weight:800;color:var(--itf-primary-dark);display:flex;align-items:center;gap:8px}
+.qbucket .bt .bin-ico{width:22px;height:22px;border-radius:7px;background:var(--itf-primary);color:var(--itf-paper);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
+.qbucket .placed{display:flex;flex-wrap:wrap;gap:6px}
+.qbucket .pchip{font-size:12px;font-weight:700;border-radius:8px;padding:5px 10px;background:rgba(var(--itf-primary-rgb),.08);border:1px solid rgba(var(--itf-primary-rgb),.3);color:var(--itf-ink)}
+.qbucket .pchip.ok{background:rgba(var(--itf-success-rgb),.1);border-color:var(--itf-success)}
+.qbucket .pchip.no{background:rgba(var(--itf-danger-rgb),.08);border-color:var(--itf-danger)}
+/* sequence */
+.qseq-slots{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:10px}
+.qslot{min-height:96px;border:2px dashed var(--itf-line);border-radius:12px;background:var(--itf-paper);padding:8px 10px;cursor:pointer;
+  font-family:inherit;display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;transition:border-color .15s}
+.qslot .sn{width:26px;height:26px;border-radius:50%;background:var(--itf-accent-soft);color:var(--itf-accent-deep);font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.qslot.filled{border-style:solid;border-color:var(--itf-primary)}
+.qslot.filled .sn{background:var(--itf-primary);color:var(--itf-paper)}
+.qslot .st{font-size:12.5px;font-weight:700;color:var(--itf-ink);line-height:1.3}
+.qslot .st.empty{color:var(--itf-muted);font-weight:600;font-style:italic}
+.qslot.ok{border-color:var(--itf-success)}
+.qslot.no{border-color:var(--itf-danger)}
+.qseq-pool{display:flex;flex-wrap:wrap;gap:8px}
+/* hotspot */
+.qhot-wrap{display:flex;gap:16px;flex:1;min-height:0}
+.qhot-area{position:relative;flex:1;border-radius:14px;overflow:hidden;background:linear-gradient(150deg,var(--itf-primary),var(--itf-primary-dark));border:1px solid var(--itf-line)}
+.qhot-area img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.qhot-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px}
+.qhot-ph img{position:static;width:auto;height:52px;object-fit:contain;background:var(--itf-paper);border-radius:10px;padding:5px}
+.qhot-ph .pn{font-size:12px;font-weight:800;letter-spacing:1.6px;color:var(--itf-paper);text-transform:uppercase}
+.qhot-ph .pa{font-size:12.5px;color:rgba(var(--itf-paper-rgb),.85);max-width:420px;line-height:1.45}
+.qmark{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:3px solid var(--itf-paper);
+  background:rgba(var(--itf-ink-rgb),.55);color:var(--itf-paper);font-family:inherit;font-size:17px;font-weight:800;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:transform .15s,background .15s;box-shadow:0 3px 12px rgba(0,0,0,.35)}
+.qmark:hover{transform:scale(1.08);background:rgba(var(--itf-accent-rgb),.8)}
+.qmark.correct-hit{background:var(--itf-success);border-color:var(--itf-paper)}
+.qmark.wrong-hit{background:var(--itf-danger);border-color:var(--itf-paper)}
+.qmark:disabled{cursor:default}
+.qhot-side{width:330px;flex-shrink:0;display:flex;flex-direction:column;gap:10px}
+.qhot-label{font-size:12.5px;line-height:1.4;background:var(--itf-paper);border:1px solid var(--itf-line);border-radius:10px;padding:9px 12px;color:var(--itf-ink)}
+.qhot-label b{color:var(--itf-primary-dark)}
+/* àbájáde */
+.quiz-results{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.qr-badge{width:132px;height:132px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:34px;font-weight:800;color:var(--itf-paper);box-shadow:0 8px 26px rgba(var(--itf-ink-rgb),.2)}
+.qr-badge.pass{background:var(--itf-success)}
+.qr-badge.fail{background:var(--itf-accent-deep)}
+.qr-badge small{font-size:13px;font-weight:700;opacity:.85}
+.qr-msg{font-size:20px;font-weight:800;color:var(--itf-primary-dark)}
+.qr-sub{font-size:13.5px;color:var(--itf-muted);max-width:760px;line-height:1.5}
+.qr-sections{display:flex;gap:10px;margin-top:2px}
+.qr-sec{width:150px;background:var(--itf-paper);border:1px solid var(--itf-line);border-radius:11px;padding:9px 12px;text-align:left}
+.qr-sec .sl{font-size:10.5px;font-weight:800;color:var(--itf-muted);text-transform:uppercase;letter-spacing:.6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qr-sec .sb{height:6px;border-radius:3px;background:var(--itf-line);overflow:hidden;margin:6px 0 4px}
+.qr-sec .sb i{display:block;height:100%;background:var(--itf-primary)}
+.qr-sec .sv{font-size:11.5px;font-weight:700;color:var(--itf-ink)}
+.qr-actions{display:flex;gap:12px;margin-top:6px}
+.qr-note{font-size:12px;font-weight:700;color:var(--itf-accent-deep)}
+
+/* ── àwọn ibòjú ohun èlò ── */
+.resources-screen{position:absolute;inset:0;background:var(--itf-surface);padding:22px 36px;display:flex;flex-direction:column}
+.resources-title{font-size:23px;font-weight:800;color:var(--itf-primary-dark)}
+.resources-lead{font-size:13.5px;color:var(--itf-muted);margin:4px 0 16px}
+.resources-grid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:14px;min-height:0}
+.resource-card{background:var(--itf-paper);border:1px solid var(--itf-line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:7px;
+  box-shadow:0 2px 10px rgba(var(--itf-ink-rgb),.05);position:relative;overflow:hidden}
+.resource-card .rc-mark{position:absolute;top:12px;right:14px;height:24px;width:auto;opacity:.9}
+.resource-card .rc-ico{width:42px;height:42px;border-radius:11px;background:var(--itf-accent-soft);display:flex;align-items:center;justify-content:center}
+.resource-card .rc-ico svg{width:21px;height:21px;fill:none;stroke:var(--itf-accent-deep);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.resource-card .rc-name{font-size:15px;font-weight:800;color:var(--itf-primary-dark);padding-right:34px}
+.resource-card .rc-desc{font-size:12px;line-height:1.45;color:var(--itf-muted);flex:1}
+.resource-card .rc-dl{min-height:48px;border-radius:10px;background:var(--itf-primary);color:var(--itf-paper);text-decoration:none;
+  display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:800;transition:filter .15s}
+.resource-card .rc-dl:hover{filter:brightness(1.08)}
+.resource-card .rc-dl svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<div id="letterbox">
+  <div id="player">
+    <header id="brandBand">
+      <div class="lockup">
+        <img src="brand/itf-logo.png" alt="Àmì Industrial Training Fund">
+        <span class="rule"></span>
+        <img src="brand/supa-logo.png" alt="Àmì SUPA — Skill-Up Artisans">
+      </div>
+      <div class="band-title">Ìfihàn sí Àwọn Ètò Solar Photovoltaic</div>
+      <div class="band-code">Unit 04 · PWR/SPV/004/L1</div>
+    </header>
+    <main id="stage" aria-live="polite"></main>
+    <div id="outlinePanel" role="region" aria-labelledby="olTitle" aria-hidden="true">
+      <div class="ol-head">
+        <div><span class="ol-kicker">Àtòjọ apá</span><h3 id="olTitle">Apá</h3></div>
+        <span id="olCount"></span>
+        <button id="olClose" type="button" aria-label="Pilẹ̀ àtòjọ apá náà padà">&#215;</button>
+      </div>
+      <div class="ol-list" id="olList"></div>
+      <div class="ol-foot"><span>Tẹ ibòjú kan láti fò síbẹ̀ — àtòjọ náà yóò pilẹ̀ padà lẹ́yìn ìdáyan.</span><span id="olVisited"></span></div>
+      <div class="ol-caret" id="olCaret"></div>
+    </div>
+    <footer id="jobStrip">
+      <button id="btnPrev" class="nav prev" aria-label="Ibòjú tó ṣáájú">&#9664; Sẹ́yìn</button>
+      <div class="strip-mid">
+        <div class="chips" id="secChips" role="navigation" aria-label="Àwọn apá ẹ̀ka"></div>
+        <div class="strip-status">
+          <span id="screenStatus">S01 · 1 / 42</span>
+          <div class="prog" aria-hidden="true"><i id="progFill"></i></div>
+          <span id="pctText">0%</span>
+        </div>
+      </div>
+      <div class="strip-right">
+        <button id="btnPlay" aria-label="Gbọ́ ìtọ́ni" title="Gbọ́ ìtọ́ni">
+          <svg id="playIcon" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6,3 20,12 6,21"/></svg>
+          <span id="playLabel">Gbọ́</span>
+        </button>
+        <button id="btnTranscript" aria-label="Fi àkọsílẹ̀ ọ̀rọ̀ ìtọ́ni hàn" title="Fi àkọsílẹ̀ ọ̀rọ̀ hàn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/></svg>
+          Àkọsílẹ̀ Ọ̀rọ̀
+        </button>
+        <button id="btnNext" class="nav next" aria-label="Ibòjú tó kàn">Tẹ̀síwájú &#9654;</button>
+      </div>
+    </footer>
+    <div id="transcriptOverlay" role="dialog" aria-modal="true" aria-label="Àkọsílẹ̀ ọ̀rọ̀ ìtọ́ni">
+      <div class="transcript-panel">
+        <div class="transcript-head">
+          <div class="tt" id="transcriptTitle">Àkọsílẹ̀ Ọ̀rọ̀</div>
+          <button id="transcriptClose" aria-label="Tì àkọsílẹ̀ ọ̀rọ̀ náà">&#10005;</button>
+        </div>
+        <div id="transcriptBody"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+/* Generated from yo-NG screens-all.json by gen_player_locale.js — do not hand-edit. */
+var UNIT_META = {"client_id":"itf","project":"ITF-SUPA","trade_id":"solar-pv-installation-l1","unit":"U04","unit_code":"PWR/SPV/004/L1","unit_title":"Ìfihàn sí Àwọn Ètò Solar Photovoltaic","spine":"golden-42-L1 (owner directive 2026-11-17, parsed.json D6)","persona":"Kayode Alakija, Director, Special Duties, ITF","voice":"Sadaltager","tts_model":"gemini-2.5-flash-preview-tts","design_system":"ITF full-bleed cinematic training-bay chassis; dual ITF+SUPA lockup; tokens from registry/clients/itf/brand.json","authored":"2026-11-17","controlling_source":"parsed.json (IDD U04 editable master + TDS nine-field values + NOS PC extraction)"};
+var SCREENS = [{"id":"S01","n":1,"sec":"Ìṣíṣí","secN":0,"type":"title","unit":"U04","title":"Ìfihàn sí Àwọn Ètò Solar Photovoltaic","lead":"Ẹ̀ka 04 — PWR/SPV/004/L1 · ITF-SUPA Skill-Up Artisans","plate":"content/plates-opt/S01-title-cover.jpg","pcs":[],"doc_ref":"S01"},{"id":"S02","n":2,"sec":"Ìṣíṣí","secN":0,"type":"video","unit":"U04","title":"Káàbọ̀ Láti Ọ̀dọ̀ Olùkọ́ Rẹ","lead":"Kayode Alakija · Director, Special Duties, ITF","narration":"Káàbọ̀, ọ̀rẹ́ mi. Èmi ni Kayode Alakija, Director of Special Duties ní Industrial Training Fund. Fún ohun tí ó ju ọdún 25 lọ, mo ti ṣiṣẹ́ ní àwọn ibùdó solar káàkiri Nàìjíríà, láti iṣẹ́ kékeré lórí òrùlé dé ibùdó ìdárayá ńlá. Ìkẹ́kọ̀ọ́ Skill-Up Artisans yìí yóò kọ́ ọ bí olùrànlọ́wọ́ solar Ìpele 1 ṣe ń ronú àti bí ó ṣe ń ṣiṣẹ́. A óò ṣe ìdámọ̀, ìpalẹ̀mọ́, ìrànlọ́wọ́, ìṣàyẹ̀wò àti ìròyìn. Kò sí ohun mìíràn, kò sí ohun tí ó kù. Dúró pẹ̀lú mi, fi sùúrù ṣe é, ẹ jẹ́ ká kọ́ àwọn àṣà tí ó ń pa ènìyàn mọ́. Ìyẹn ni gbogbo àṣírí iṣẹ́ yìí.","video":"content/video/s02-mentor.mp4","pose":"pose1","pcs":[],"doc_ref":"S02"},{"id":"S03","n":3,"sec":"Ìṣíṣí","secN":0,"type":"widget","unit":"U04","title":"Ohun Tí Ìwọ Yóò Lè Ṣe","lead":"Àbájáde mẹ́rin, olùrànlọ́wọ́ kan tí ó wà láìléwu","narration":"Jẹ́ kí n fi ibi tí a ń lọ hàn ọ. Ní òpin ẹ̀ka yìí, o máa ṣe àlàyé agbára isọdọtun àti àwọn irú rẹ̀ pàtàkì. O máa dárúkọ ìmọ̀ ẹ̀rọ oòrùn méjì, o sì máa sọ ohun tí solar PV ń ṣe fún ọrọ̀ ajé àti àyíká Nàìjíríà. O máa ṣe ìdámọ̀ àwọn àǹfààní iṣẹ́ káàkiri ẹ̀wọ̀n iṣẹ́ solar, láti ìpèsè dé ìfi sí ipò dé ìtọ́jú. O sì máa ka àwọn ọ̀rọ̀ ìpìlẹ̀ bíi kW, kWh, MPPT, Voc àti Isc nínú ìwé olùṣe ẹ̀rọ àti àwòrán waya. Àbájáde mẹ́rin, ọ̀nà ẹ̀rí mẹ́rin. Kò sí ìmọ̀ lásán níbí. Gbogbo àbájáde parí sí ohun tí ayẹ̀wò lè wò ọ́ ṣe.","widget":"content/widgets/itf-lo.js","plateData":{"kind":"learning-objectives","image":"content/plates-opt/S03-learning-outcomes.jpg","lead":"Ohun tí ìwọ yóò lè ṣe lẹ́yìn ẹ̀ka yìí","objectives":["Ṣe àlàyé agbára isọdọtun, kọ àwọn ìlò rẹ̀, kí o sì ṣe ìdámọ̀ àwọn irú pàtàkì: solar PV, solar thermal, ẹ̀rọ amúnáwá afẹ́fẹ́, ooru inú ilẹ̀ àti biomass/biogas.","Dárúkọ àwọn ìmọ̀ ẹ̀rọ agbára oòrùn méjì, ṣe àlàyé ìtàn àti ipa solar PV ní Nàìjíríà, kí o sì fi àwọn ìlò bá ète ètò tí ó tọ́ mu.","Ṣe ìdámọ̀ àwọn àǹfààní iṣẹ́ káàkiri ẹ̀wọ̀n iṣẹ́ solar PV, kí o sì ṣe àlàyé ọjọ́ iwájú ilé-iṣẹ́ náà àti àǹfààní ọrọ̀ ajé rẹ̀.","Kọ àwọn ọ̀rọ̀ ìpìlẹ̀ solar PV — kVA, kW, kWh, MPPT, Voc, Isc àti àwọn ìmọ̀ ẹ̀rọ pánẹ́ẹ̀lì tí ó wọ́pọ̀ — kí o sì kà wọ́n nínú àwọn ìwé olùṣe ẹ̀rọ àti àwọn àwòrán waya."]},"pcs":["1.1","1.2","1.3","1.4","1.5","1.6","1.7","2.1","2.2","2.3","2.4","3.1","3.2","3.3","3.4"],"doc_ref":"S03"},{"id":"S04","n":4,"sec":"Ìṣíṣí","secN":0,"type":"widget","unit":"U04","title":"Ààlà Rẹ Gẹ́gẹ́ Bí Olùrànlọ́wọ́ Ìpele 1","lead":"Mọ ilẹ̀ rẹ kí o tó dúró lórí rẹ̀","narration":"Gbọ́ mi: èyí ń dáàbò bo ẹ̀mí rẹ àti orúkọ rẹ. Bí olùrànlọ́wọ́ Ìpele 1, o ń wòran, ṣe ìdámọ̀, palẹ̀ mọ́, ran iṣẹ́ lọ́wọ́, kọ àkọsílẹ̀, ròyìn, lábẹ́ ìṣàkóso tààrà, nínú ìtọ́ni tí ó ye koro. Má so waya tí ínà wà nínú rẹ̀. Má ṣe ìwádìí àbùkù nínú ètò ínà fúnra rẹ. Má ya ìpèsè ínà sọ́tọ̀, fọwọ́ sí àṣèrò, fi ètò sí ìṣiṣẹ́, tàbí buwọ́ lu iṣẹ́. Bí ohunkóhun kò bá ye ọ tàbí ó kọjá àṣẹ rẹ, dúró, ròyìn fún alábòójútó. Mo ti rí àwọn ọkùnrin alágbára pàdánù ìka ọwọ́ nítorí rékọjá ààlà yìí. Ààlà náà kì í ṣe ìjìyà; ó ń dáàbò bo ọjọ́ iwájú.","widget":"content/widgets/itf-conceptual.js","plateData":{"kind":"conceptual","image":"content/plates-opt/S04-unit-boundary.jpg","lead":"Ilẹ̀ rẹ gẹ́gẹ́ bí olùrànlọ́wọ́ solar PV Ìpele 1","points":[{"q":"Ohun tí o LÈ ṣe","a":"Wòran, ṣe ìdámọ̀, palẹ̀ mọ́, ran iṣẹ́ lọ́wọ́, kọ àkọsílẹ̀ kí o sì ròyìn — nígbà gbogbo lábẹ́ ìṣàkóso tààrà àti nínú ìtọ́ni tí a fọwọ́ sí."},{"q":"Ohun tí o KÒ LÈ ṣe","a":"So waya tí ínà wà nínú rẹ̀, ṣe ìwádìí àbùkù nínú ètò ínà fúnra rẹ, ya ìpèsè ínà tí ó wà ní ìṣiṣẹ́ sọ́tọ̀, fọwọ́ sí àṣèrò, fi ètò sí ìṣiṣẹ́, tàbí buwọ́ lu iṣẹ́ tí a parí."},{"q":"Ìdí tí ààlà fi ṣe pàtàkì","a":"Ó ń dáàbò bo ìwọ, ẹgbẹ́ rẹ àti gbogbo ènìyàn. Nígbà tí ohunkóhun kò bá ye ọ tàbí ó bá kọjá àṣẹ rẹ, dúró kí o sì ròyìn fún alábòójútó. Ìyẹn kì í ṣe àìlágbára — iṣẹ́ náà nìyẹn."}]},"pcs":[],"doc_ref":"S04"},{"id":"S05","n":5,"sec":"Ìṣíṣí","secN":0,"type":"video","unit":"U04","title":"Bí Ìkẹ́kọ̀ọ́ Yìí Ṣe Ń Rìn","lead":"Apá márùn-ún, ìlù káàdì iṣẹ́ kan","narration":"Jẹ́ kí n fi ìlù ìkẹ́kọ̀ọ́ yìí hàn ọ. A ń rìn nínú apá márùn-ún. Apá kọ̀ọ̀kan bẹ̀rẹ̀ pẹ̀lú ìtàn ibi iṣẹ́, lẹ́yìn náà ìfihàn tí o lè wò ní ìgbésẹ̀ kọ̀ọ̀kan. Lẹ́yìn náà ìṣẹ̀lẹ̀ gidi níbi tí ìwọ yóò ti pinnu, ìtọ́ni ìṣe ìdárayá, ìṣàyẹ̀wò ojú, àti ìṣàyẹ̀wò ìmọ̀ kúkúrú. Tẹ Gbọ́ (Play) nígbà tí o bá ṣetán fún ohùn mi. Kò sí ohun tí ó ń rìn títí ìwọ yóò fi sọ. Mú apá kọ̀ọ̀kan ní pẹ̀lẹ́pẹ̀lẹ́. Nínú iṣẹ́ yìí, ẹni tí ó bá yára ni ẹni tí yóò tún iṣẹ́ náà ṣe. Ẹ jẹ́ ká bẹ̀rẹ̀.","video":"content/video/s05-mentor.mp4","pose":"pose2","pcs":[],"doc_ref":"S05"},{"id":"S06","n":6,"sec":"Apá 1 — Agbára Isọdọtun àti Àwọn Orísun Oòrùn","secN":1,"type":"widget","unit":"U04","title":"Ìtàn — Dárúkọ Orísun Kọ́kọ́","lead":"Agbára isọdọtun àti orísun oòrùn Nàìjíríà","narration":"Kí a tó kan èlò, ẹ jẹ́ ká fi ìpìlẹ̀ lélẹ̀. Agbára isọdọtun wá láti orísun tí ìṣẹ̀dá ń tún fúnra rẹ̀ ṣe: oòrùn, afẹ́fẹ́, omi tí ń ṣàn, ooru inú ilẹ̀, ohun ọ̀gbìn. Nàìjíríà wà nítòsí equator; oòrùn wa lágbára, ó sì dúró ṣinṣin fún ọ̀pọ̀lọpọ̀ ọdún. Ìyẹn ni ìdí tí solar fi ṣe pàtàkì níbí. Nínú apá yìí, o máa ṣe àlàyé agbára isọdọtun, kọ àwọn ìlò rẹ̀: ìpèsè ínà, ìgbóná àti ìtutù, ìrìnnà, kí o sì ṣe ìdámọ̀ àwọn irú pàtàkì. Ìdámọ̀ ni ó kọ́kọ́ wá nínú iṣẹ́. Bí o kò bá lè dárúkọ orísun, o kò lè ran iṣẹ́ lọ́wọ́ láìléwu.","widget":"content/widgets/itf-conceptual.js","plateData":{"kind":"conceptual","image":"content/plates-opt/S06-renewable-context.jpg","lead":"Ìdí tí ìdámọ̀ fi kọ́kọ́ wá","points":[{"q":"Ohun tí agbára isọdọtun túmọ̀ sí","a":"Agbára láti àwọn orísun tí ìṣẹ̀dá ń tún fúnra rẹ̀ ṣe: ìmọ́lẹ̀ oòrùn, afẹ́fẹ́, omi tí ń ṣàn, ooru inú ilẹ̀ àti biomass. Wọn kì í tán bí epo inú tanki ṣe ń tán."},{"q":"Ibi tí a ti ń lò ó","a":"Àwọn ìlò ńlá mẹ́ta: ìpèsè ínà, ìgbóná àti ìtutù, àti ìrìnnà. Ní àwọn ibùdó Nàìjíríà, agbára isọdọtun tí wàá pàdé jù ni solar PV, afẹ́fẹ́ kékeré àti biogas."},{"q":"Àwọn irú tí o gbọdọ̀ ṣe ìdámọ̀","a":"Solar PV, solar thermal, ẹ̀rọ amúnáwá afẹ́fẹ́, ooru inú ilẹ̀ àti biomass/biogas. Oòrùn Nàìjíríà tí ó lágbára tí ó sì dúró ṣinṣin mú solar jẹ́ orísun tí wàá ran lọ́wọ́ jù."}]},"pcs":["1.1","1.2","1.3"],"evidence":["SPV-L1-U04-EVID-01"],"doc_ref":"S05"},{"id":"S07","n":7,"sec":"Apá 1 — Agbára Isọdọtun àti Àwọn Orísun Oòrùn","secN":1,"type":"widget","unit":"U04","title":"Ìfihàn — Ṣe Ìdámọ̀ Orísun Isọdọtun","lead":"Palẹ̀ mọ́, jẹ́rìí, ṣe ìdámọ̀, ṣàyẹ̀wò, kọ àkọsílẹ̀","plate_type":"procedural","variant_hint":"T","tds":"SPV-L1-U04-TDS01","narration":"Wo tábìlì iṣẹ́ náà, ọ̀rẹ́ mi. Olùrànlọ́wọ́ ka káàdì iṣẹ́ kọ́kọ́, kí ìtọ́ni lè ye koro. Lẹ́yìn náà ó ṣàyẹ̀wò àwọn àpẹẹrẹ orísun tí a fi àkọlé sí, ó fi wé káàdì: oòrùn, afẹ́fẹ́, omi, ooru ilẹ̀, ohun ọ̀gbìn. Ó dárúkọ irú náà ní gbangba fún alábòójútó: solar PV, solar thermal, ẹ̀rọ amúnáwá afẹ́fẹ́, ooru inú ilẹ̀, biomass. Ó ṣàyẹ̀wò ìdámọ̀ rẹ̀ pẹ̀lú ìtọ́ni, lẹ́yìn náà ó kọ ọ sí ìwé ẹ̀rí. Ìgbésẹ̀ márùn-ún: palẹ̀ mọ́, jẹ́rìí, ṣe ìdámọ̀, ṣàyẹ̀wò, kọ àkọsílẹ̀. Ìgbésẹ̀ kọ̀ọ̀kan ń dáàbò bo èyí tí ó tẹ̀lé e. Bí àkọlé kò bá ye koro, ó dúró, ó sì béèrè; kò ṣe àbájọ rara.","widget":"content/widgets/itf-demo.js","demo_brief":{"tds":"SPV-L1-U04-TDS01","pa":"SPV-L1-U04-PA01","steps":["Ka káàdì iṣẹ́ kí o sì jẹ́rìí ìtọ́ni pẹ̀lú alábòójútó","Ṣàyẹ̀wò àwọn àpẹẹrẹ orísun tí a fi àkọlé sí lórí tábìlì ìdárayá tí kò ní ínà","Dárúkọ irú isọdọtun kọ̀ọ̀kan: solar PV, solar thermal, ẹ̀rọ amúnáwá afẹ́fẹ́, ooru inú ilẹ̀, biomass/biogas","Fi ìdámọ̀ náà wé káàdì iṣẹ́","Kọ àbájáde sí ìwé ẹ̀rí tí a fi ọjọ́ sí"],"teach_points":["Ìdámọ̀ ṣáájú ìṣe","Àkọlé tí kò ye koro = dúró kí o sì béèrè","Kọ ohun tí a jẹ́rìí nìkan"],"safety":"Àwọn àpẹẹrẹ tí kò ní ínà, PPE, alábòójútó wà ní ìgbésẹ̀ kọ̀ọ̀kan"},"pcs":["1.1","1.2","1.3"],"evidence":["SPV-L1-U04-EVID-01"],"doc_ref":"S06"},{"id":"S08","n":8,"sec":"Apá 1 — Agbára Isọdọtun àti Àwọn Orísun Oòrùn","secN":1,"type":"widget","unit":"U04","title":"Ìṣẹ̀lẹ̀ — Ìtọ́ni Tí Ó Forígbárí","lead":"CASE-01 · Ìpàdé ètò ìkọ́lé","narration":"Mo ti rí ìṣẹ̀lẹ̀ yìí ní ọ̀pọ̀ ìgbà. O wà ní ìpàdé ètò ìkọ́lé. Káàdì iṣẹ́ sọ solar PV fún ọ́fíìsì ibùdó. Ṣùgbọ́n òṣìṣẹ́ àgbà kan sọ pé kàn mú ẹ̀rọ amúnáwá afẹ́fẹ́ kékeré dípò rẹ̀, ó yára ju. Ó jẹ́ àgbà, ìfúnpá sì wà lára rẹ. Kí ni o máa ṣe? Rántí: ìtọ́ni ni káàdì iṣẹ́, kì í ṣe ohùn tí ó pariwo jù. O dúró, o jẹ́rìí ìtọ́ni pẹ̀lú alábòójútó, o sì ròyìn ìforígbárí náà. Ìṣe tí ó tọ́ ń dáàbò bo ààbò àti ìtọ́pasẹ̀; ọ̀nà àbùjá ń dá àtúnṣe iṣẹ́ àti ewu tí a kò ṣàkóso. Pinnu báyìí, èmi yóò fi àbájáde hàn ọ.","widget":"content/widgets/itf-case.js","interaction":"SPV-L1-U04-INT-01","case":"SPV-L1-U04-CASE-01","plateData":{"kind":"case","image":"content/plates-opt/S08-case-conflicting-instruction.jpg","lead":"Káàdì iṣẹ́ sọ ohun kan; òṣìṣẹ́ àgbà sọ òmíràn","situation":"Ní ìpàdé ètò ìkọ́lé, káàdì iṣẹ́ tí a fọwọ́ sí sọ solar PV fún ọ́fíìsì ibùdó náà. Òṣìṣẹ́ àgbà kan sọ fún ọ pé kí o mú ẹ̀rọ amúnáwá afẹ́fẹ́ kékeré dípò rẹ̀ nítorí ó yára ju. Alábòójútó wà ní tábìlì náà.","options":[{"text":"Dúró, jẹ́rìí káàdì iṣẹ́ pẹ̀lú alábòójútó, kí o sì ròyìn ìtọ́ni tí ó forígbárí.","safe":true,"why":"Ó tọ́. Ìtọ́ni tí a ń ṣàkóso ni káàdì iṣẹ́. Jíjẹ́rìí àti ríròyìn ń dáàbò bo ààbò, ìdára àti ìtọ́pasẹ̀ — ó sì pa ọ́ mọ́ nínú àṣẹ rẹ."},{"text":"Tẹ̀lé òṣìṣẹ́ àgbà náà — ó ní ìrírí ju, nítorí náà ó gbọdọ̀ tọ́.","safe":false,"why":"Ewu ni. Ìrírí kò borí ìtọ́ni tí a fọwọ́ sí. Ṣíṣe ìṣe lórí ìyípadà tí a kò jẹ́rìí ń dá àtúnṣe iṣẹ́, ewu tí a kò ṣàkóso àti ẹ̀rí tí kò wúlò."},{"text":"Mú àwọn ètò méjèèjì wá, kí alábòójútó yanjú rẹ̀ ní ibùdó.","safe":false,"why":"Ewu ni. Ṣíṣe àròsọ lẹ́yìn ìtọ́ni ń gbé ohun èlò láìsí àṣẹ, ó sì ń ṣòfò àwọn ohun tí a ń ṣàkóso. Jẹ́rìí kọ́kọ́, ṣe ìṣe lẹ́yìn."}]},"pcs":["1.1","1.2","1.3"],"evidence":["SPV-L1-U04-EVID-01"],"doc_ref":"S07-S08"},{"id":"S09","n":9,"sec":"Apá 1 — Agbára Isọdọtun àti Àwọn Orísun Oòrùn","secN":1,"type":"widget","unit":"U04","title":"Ìṣe Ìdárayá — Ìdámọ̀ Orísun Isọdọtun","lead":"PA01 · ìṣẹ́jú 45 · EVID-01","narration":"Báyìí, ìtọ́ni ìṣe ìdárayá. Nínú ìṣe yìí, o máa ṣe ìdámọ̀ àwọn orísun isọdọtun ní ibùdó tí a ti palẹ̀ mọ́, lábẹ́ ojú olùkọ́ rẹ. Gbogbo rẹ̀ ti ṣetán: káàdì iṣẹ́ tí a fọwọ́ sí, ìpèsè ínà tí a yà sọ́tọ̀, àpẹẹrẹ tí a fi àkọlé sí, PPE àti ìwé ẹ̀rí. Iṣẹ́ rẹ: jẹ́rìí ìtọ́ni, palẹ̀ mọ́, ṣe ìdámọ̀, ṣàyẹ̀wò àbájáde ojú, kọ àkọsílẹ̀, ròyìn. Olùkọ́ rẹ jẹ́rìí ìyàsọ́tọ̀ àti PPE, ó kọ́kọ́ ṣe ìfihàn, lẹ́yìn náà ó ṣàkóso ìdárayá rẹ, ó sì béèrè. Ìṣẹ́jú 45. Ẹ̀rí tí o bá gbà yóò bọ́ sí EVID-01. Rántí: dúró nígbà tí ohunkóhun bá kọjá àṣẹ rẹ. Òfin yẹn kì í sinmi.","widget":"content/widgets/itf-conceptual.js","plateData":{"kind":"conceptual","image":"content/plates-opt/S09-workshop-pa01.jpg","lead":"PA01 — Ìdámọ̀ Agbára Isọdọtun àti Orísun Oòrùn","points":[{"q":"Ìpalẹ̀mọ́","a":"Àfihàn yàrá ìdárayá solar TVET Nàìjíríà: káàdì iṣẹ́ tí a fọwọ́ sí, ìpèsè ínà tí a ti yà sọ́tọ̀, àwọn ohun èlò àti àpẹẹrẹ tí a fi àkọlé sí, PPE àti ìwé ẹ̀rí."},{"q":"Ìṣe rẹ","a":"Jẹ́rìí ìtọ́ni, palẹ̀ mọ́, ṣe ìdámọ̀ àwọn orísun lábẹ́ ìṣàkóso, ṣàyẹ̀wò àbájáde ojú, kọ àkọsílẹ̀ kí o sì ròyìn. Dúró nígbà tí ó bá kọjá àṣẹ rẹ."},{"q":"Olùkọ́ àti ẹ̀rí","a":"Olùkọ́ jẹ́rìí ìyàsọ́tọ̀ àti PPE, ó ṣe ìfihàn, ó ṣàkóso, ó sì béèrè. Gba àkọsílẹ̀ àkíyèsí, ìbéèrè àti ìdáhùn, àti àkọsílẹ̀ ìṣàyẹ̀wò tí a fi ọjọ́ sí fún SPV-L1-U04-EVID-01. Àkókò: ìṣẹ́jú 45."}]},"pa":"SPV-L1-U04-PA01","pcs":["1.1","1.2","1.3"],"evidence":["SPV-L1-U04-EVID-01"],"doc_ref":"PA01"},{"id":"S10","n":10,"sec":"Apá 1 — Agbára Isọdọtun àti Àwọn Orísun Oòrùn","secN":1,"type":"widget","unit":"U04","title":"Ìṣàyẹ̀wò Ojú — Àwọn Àmì Ìdámọ̀ Tí Ó Tọ́","lead":"Iṣẹ́ tí a parí kì í ṣe iṣẹ́ tí ó tọ́ fúnra rẹ̀","narration":"Iṣẹ́ tí a parí kì í ṣe iṣẹ́ tí ó tọ́ nípa ara rẹ̀. Gbọ́ ọ̀rọ̀ yẹn lẹ́ẹ̀kan sí i. Kí o tó ròyìn pé o parí, ṣàyẹ̀wò àwọn àmì ojú. Ṣé gbogbo àpẹẹrẹ ní àkọlé tí ó ye koro? Ṣé ìdámọ̀ tí o kọ sílẹ̀ bá káàdì iṣẹ́ mu, irú sí irú? Ṣé tábìlì mọ́, ohun èlò wà ní ìṣàkóso, PPE sì tọ́? Bí ohunkóhun kò bá bá a mu, má ṣe ìwádìí tàbí àtúnṣe fúnra rẹ. Ròyìn àìbáramu náà fún alábòójútó, kí ẹni tí ó ní àṣẹ lè ṣe é. Ìṣàyẹ̀wò kì í ṣe iyèméjì; ó ni àṣà tí ó ya olùrànlọ́wọ́ tí olùṣàyẹ̀wò gbẹ́kẹ̀lé sọ́tọ̀ kúrò lọ́dọ̀ ẹni tí a gbọdọ̀ wò ní ìṣẹ́jú kọ̀ọ̀kan.","widget":"content/widgets/itf-procedural.js","plateData":{"kind":"procedural","image":"content/plates-opt/S10-visual-check-id.jpg","lead":"Ṣàyẹ̀wò àwọn àmì ojú wọ̀nyí kí o tó ròyìn","steps":["Gbogbo àpẹẹrẹ orísun ní àkọlé tí ó ye koro tí ó sì tọ́ — kò sí àkọlé tí ó rẹ̀ tàbí tí ó sọnù.","Ìdámọ̀ tí o kọ sílẹ̀ bá káàdì iṣẹ́ mu, irú sí irú.","Tábìlì iṣẹ́ wà ní mímọ́: ohun èlò wà ní ìṣàkóso, okùn wà ní títò, PPE tọ́, ìyàsọ́tọ̀ hàn kedere.","Àìbáramu èyíkéyìí ni a ròyìn fún alábòójútó — ìwọ kò ní ṣe ìwádìí tàbí àtúnṣe rẹ̀ rara."]},"pcs":["1.1","1.2","1.3"],"evidence":["SPV-L1-U04-EVID-01"],"doc_ref":"S09"},{"id":"S11","n":11,"sec":"Apá 1 — Agbára Isọdọtun àti Àwọn Orísun Oòrùn","secN":1,"type":"widget","unit":"U04","title":"Ìṣàyẹ̀wò Ìmọ̀ — Apá 1","lead":"CK-01 · Ìgbìyànjú méjì · ọ̀nà EVID-01","narration":"Ìṣàyẹ̀wò kékeré báyìí, láti fi apá yìí pamọ́ sínú ọkàn rẹ. Ìbéèrè mẹ́ta lórí agbára isọdọtun: ìtumọ̀, àwọn ìlò, àti ìmọ̀ ẹ̀rọ oòrùn méjì. O ní ìgbìyànjú méjì. Bí o bá ṣì ọ̀kan, èmi yóò tọ́ ọ padà sí ìmọ̀ pàtó láti tún wò — àtúnkọ́ ni, kì í ṣe ìjìyà. Gbọ́ mi: ìṣàyẹ̀wò yìí jẹ́ ìdárayá, kì í ṣe ẹ̀rí ìmọ̀ rẹ. Ẹ̀rí rẹ gidi ni ohun tí ayẹ̀wò bá wò ọ́ ṣe ní yàrá ìdárayá. Dáhùn ní òtítọ́, ọ̀rẹ́ mi. Àṣìṣe òtítọ́ kọ́ ọ ní ohun tí ó pọ̀ ju àbájọ tí ó bá yọ. Ẹ jẹ́ ká fi apá yìí pamọ́.","widget":"content/widgets/itf-ck.js","ck":"SPV-L1-U04-CK-01","plateData":{"kind":"ck","attempts":2,"items":[{"type":"choice","text":"Èwo nínú àwọn wọ̀nyí ni orísun agbára isọdọtun?","options":["Pánẹ́ẹ̀lì oòrùn (Solar PV)","Ẹ̀rọ amúnáwá diesel","Ẹ́ńjìnì petrol","Ìnà èédú"],"answer":0,"feedback":"Solar PV ń lo ìmọ́lẹ̀ oòrùn, èyí tí ìṣẹ̀dá ń tún ṣe lójoojúmọ́. Diesel, petrol àti èédú jẹ́ epo tí ó ní òpin — tí a bá ti sun wọ́n tán, wọ́n ti lọ.","pc":"1.1"},{"type":"multi","text":"Yan GBOGBO àwọn ìlò agbára isọdọtun tí a dárúkọ nínú NOS.","options":["Ìpèsè ínà","Ìgbóná àti ìtutù","Ìrìnnà","Sísun èédú fún ooru"],"answer":[0,1,2],"feedback":"NOS kọ àwọn ìlò mẹ́ta: ìpèsè ínà, ìgbóná àti ìtutù, àti ìrìnnà. Èédú kì í ṣe isọdọtun.","pc":"1.2"},{"type":"choice","text":"Àwọn méjì wo ni ó dárúkọ àwọn ìmọ̀ ẹ̀rọ agbára oòrùn méjì?","options":["Solar PV àti solar thermal","Ẹ̀rọ amúnáwá afẹ́fẹ́ àti ooru inú ilẹ̀","Biomass àti biogas","Solar PV àti diesel àdàpọ̀"],"answer":0,"feedback":"Solar PV yí ìmọ́lẹ̀ padà sí ínà tààrà; solar thermal gba ooru oòrùn. Àwọn méjèèjì jẹ́ ti oòrùn, ṣùgbọ́n iṣẹ́ ọ̀tọ̀ọ̀tọ̀ ni wọ́n ń ṣe.","pc":"1.4"}]},"pcs":["1.1","1.2","1.3","1.4"],"evidence":["SPV-L1-U04-EVID-01"],"doc_ref":"S10"},{"id":"S12","n":12,"sec":"Apá 2 — Àwọn Ìlò Solar PV àti Ète Ètò","secN":2,"type":"widget","unit":"U04","title":"Ìtàn — Ìmọ̀ Ẹ̀rọ Méjì, Oòrùn Kan","lead":"Solar PV àti solar thermal, àti ìtàn solar Nàìjíríà","narration":"Oòrùn fún wa ní ẹ̀bùn méjì, a sì ń kórè wọn ní ọ̀nà ọ̀tọ̀ọ̀tọ̀. Solar PV yí ìmọ́lẹ̀ padà sí ínà tààrà. Solar thermal gba ooru oòrùn fún ìgbóná omi, ìgbẹ àti ìtutù. Oòrùn kan náà, iṣẹ́ ọ̀tọ̀; má ṣe dà wọ́n pọ̀ lórí káàdì iṣẹ́. Ní Nàìjíríà, solar PV ti ṣiṣẹ́ fún ọ̀pọ̀lọpọ̀ ọdún: ínà ìgberiko, òpó ìbáraẹnisọ̀rọ̀, ìfa omi, ìmọ́lẹ̀ ojú pópó. Ó ń dá iṣẹ́ sílẹ̀, ó ń dín owó epo kù, ó sì ń mú ínà dé ibi tí ìpèsè ínà ìlú kò dé. Nígbà ìṣiṣẹ́, kò tú èéfín, kò sì pariwo. Ìyẹn ni ìtàn ọrọ̀ ajé àti àyíká tí o gbọdọ̀ sọ.","widget":"content/widgets/itf-conceptual.js","plateData":{"kind":"conceptual","image":"content/plates-opt/S12-two-technologies.jpg","lead":"Oòrùn kan náà, ìkórè ọ̀tọ̀ọ̀tọ̀","points":[{"q":"Àwọn ìmọ̀ ẹ̀rọ oòrùn méjì","a":"Solar PV yí ìmọ́lẹ̀ padà sí ínà tààrà. Solar thermal gba ooru fún ìgbóná omi, ìgbẹ àti ìtutù. Wọn kò ṣe é pààrọ̀ lórí káàdì iṣẹ́."},{"q":"Solar PV ní Nàìjíríà","a":"A ti lò ó fún ọ̀pọ̀lọpọ̀ ọdún nínú ìpèsè ínà ìgberiko, òpó ìbáraẹnisọ̀rọ̀, ìfa omi àti ìmọ́lẹ̀ ojú pópó — mímú ínà dé ibi tí ìpèsè ínà ìlú kò dé."},{"q":"Ipa lórí ọrọ̀ ajé àti àyíká","a":"Solar PV ń dá iṣẹ́ sílẹ̀ káàkiri ẹ̀wọ̀n iṣẹ́, ó ń dín owó epo kù, ó sì ń fẹ̀ ìráyè sí agbára. Nígbà ìṣiṣẹ́, kò tú èéfín, kò sì pariwo — ínà mímọ́ tí ó ń dáàbò bo ìlera àti ohun ìní."}]},"pcs":["1.4","1.5","1.6","1.7"],"evidence":["SPV-L1-U04-EVID-02"],"doc_ref":"S11"},{"id":"S13","n":13,"sec":"Apá 2 — Àwọn Ìlò Solar PV àti Ète Ètò","secN":2,"type":"widget","unit":"U04","title":"Ìfihàn — Fi Ìlò Bá Ètò Mu","lead":"Ète kí ẹ̀yà tó wá","plate_type":"procedural","variant_hint":"T","tds":"SPV-L1-U04-TDS02","narration":"Wò bí olùrànlọ́wọ́ ṣe fi ète bá ètò mu. Ó ka káàdì iṣẹ́: oníbàárà nílò omi gbígbóná fún ilé ìgbé akẹ́kọ̀ọ́, kì í ṣe ínà. Àpẹẹrẹ méjì tí a fi àkọlé sí wà lórí tábìlì: pánẹ́ẹ̀lì PV àti ẹ̀rọ ìgba ooru. Ó dárúkọ ìmọ̀ ẹ̀rọ kọ̀ọ̀kan, ó sì fi ìlò bá èyí tí ó tọ́ mu. Omi gbígbóná túmọ̀ sí thermal; ínà túmọ̀ sí PV. Ó ṣàyẹ̀wò ìbáramu náà pẹ̀lú káàdì, ó jẹ́rìí pẹ̀lú alábòójútó, ó sì kọ ọ sílẹ̀. Wo ìlànà náà: Kò jẹ́ kí ẹ̀yà kankan kúrò lórí tábìlì títí ète rẹ̀ yóò fi yanjú. Ìmọ̀ ẹ̀rọ tí kò tọ́ lórí iṣẹ́ jẹ́ ìṣòfò tí a kò lè dá padà.","widget":"content/widgets/itf-demo.js","demo_brief":{"tds":"SPV-L1-U04-TDS02","pa":"SPV-L1-U04-PA02","steps":["Ka káàdì iṣẹ́ kí o sì sọ ète oníbàárà","Ṣàyẹ̀wò àwọn àpẹẹrẹ pánẹ́ẹ̀lì PV àti ẹ̀rọ ìgba ooru tí a fi àkọlé sí","Dárúkọ ìmọ̀ ẹ̀rọ kọ̀ọ̀kan àti iṣẹ́ rẹ̀: ìmọ́lẹ̀ sí ínà àti ìgba ooru","Fi káàdì ìlò kọ̀ọ̀kan bá ìmọ̀ ẹ̀rọ tí ó tọ́ mu","Fi ìbáramu náà wé káàdì, jẹ́rìí pẹ̀lú alábòójútó, kọ àkọsílẹ̀"],"teach_points":["Ète ni ó pinnu ìmọ̀ ẹ̀rọ","PV = ínà; thermal = ooru","Má ṣe pààrọ̀ wọn lórí káàdì iṣẹ́ rara"],"safety":"Àwọn àpẹẹrẹ tí kò ní ínà, PPE, alábòójútó wà níbẹ̀"},"pcs":["1.4","1.5","1.6","1.7"],"evidence":["SPV-L1-U04-EVID-02"],"doc_ref":"S12"},{"id":"S14","n":14,"sec":"Apá 2 — Àwọn Ìlò Solar PV àti Ète Ètò","secN":2,"type":"widget","unit":"U04","title":"Ìṣẹ̀lẹ̀ — Ọ̀nà Àbùjá Tí Kò Láìléwu","lead":"CASE-02 · Ibi ìtọ́jú ohun èlò","narration":"Ní ibi ìtọ́jú ohun èlò, o rí pánẹ́ẹ̀lì PV àti ẹ̀rọ ìgba ooru tí a kó jọ, àkọlé kọjú sí ògiri. Òṣìṣẹ́ kan sọ pé kàn mú èyíkéyìí: àwọn méjèèjì ń lo oòrùn, ohun kan náà ni wọ́n. Ṣùgbọ́n wọn kì í ṣe ohun kan náà. Ọ̀nà àbùjá ni gbígbé ohun èlò tí a kò jẹ́rìí láti tẹ́ ìtọ́ni yára. Ìṣe rẹ: ṣe ìdámọ̀ ìyàtọ̀ náà, pa ohun èlò mọ́, ròyìn fún alábòójútó kí a jẹ́rìí àkọlé àti iye wọn. Ìṣe tí ó tọ́ ń dáàbò bo ìdára àti ìtọ́pasẹ̀; ọ̀nà àbùjá ń dá àtúnṣe iṣẹ́, ewu tí a kò ṣàkóso àti ẹ̀rí tí kò wúlò. Pinnu, ọ̀rẹ́ mi.","widget":"content/widgets/itf-case.js","case":"SPV-L1-U04-CASE-02","plateData":{"kind":"case","image":"content/plates-opt/S14-case-unsafe-shortcut.jpg","lead":"Ọjà tí a dà pọ̀, àkọlé tí ó farapamọ́, ìtọ́ni tí a yára sí","situation":"Ní ibi ìtọ́jú ohun èlò, àwọn pánẹ́ẹ̀lì PV àti àwọn ẹ̀rọ ìgba ooru solar wà ní ìkójọpọ̀, àwọn àkọlé wọn kọjú sí ògiri. Òṣìṣẹ́ kan sọ fún ọ pé kí o mú èyíkéyìí nínú wọn lọ sí ibùdó nítorí 'àwọn méjèèjì ń lo oòrùn'. Káàdì iṣẹ́ sọ àwọn pánẹ́ẹ̀lì PV nìkan.","options":[{"text":"Ṣe ìdámọ̀ ìyàtọ̀ náà, pa ohun èlò náà mọ́ ní ìṣàkóso, kí o sì ròyìn kí a jẹ́rìí àwọn àkọlé àti iye wọn kí a tó gbé wọn.","safe":true,"why":"Ó tọ́. O rí ewu náà, o pa ènìyàn àti ohun ìní mọ́, o sì ròyìn nínú àṣẹ rẹ. Ohun èlò tí a jẹ́rìí ń dáàbò bo ìdára àti ẹ̀rí."},{"text":"Yára mú àwọn tí ó wà lókè — oòrùn kan náà ni, nítorí náà àwọn ẹ̀yà náà gbọdọ̀ jẹ́ ọ̀kan.","safe":false,"why":"Ewu ni. PV àti thermal ń ṣe iṣẹ́ ọ̀tọ̀ọ̀tọ̀. Gbígbé ohun èlò tí a kò jẹ́rìí ń dá àtúnṣe iṣẹ́, ewu tí a kò ṣàkóso àti ẹ̀rí tí kò wúlò."},{"text":"Yí àwọn àkọlé náà fúnra rẹ, pinnu èwo ni èwo, kí o sì gbé èyí tí ó jọ pé ó tọ́.","safe":false,"why":"Ó kọjá àṣẹ rẹ. Ìdámọ̀ pẹ̀lú káàdì iṣẹ́ jẹ́ ìgbésẹ̀ ìjẹ́rìí lábẹ́ ìṣàkóso, kì í ṣe ìpinnu ìdákan. Ròyìn, kí ẹni tí ó ní àṣẹ lè jẹ́rìí."}]},"pcs":["1.4","1.5","1.6","1.7"],"evidence":["SPV-L1-U04-EVID-02"],"doc_ref":"S13"},{"id":"S15","n":15,"sec":"Apá 2 — Àwọn Ìlò Solar PV àti Ète Ètò","secN":2,"type":"widget","unit":"U04","title":"Ìṣe Ìdárayá — Ìlò àti Ète Ètò","lead":"PA02 · ìṣẹ́jú 45 · EVID-02","narration":"Ìtọ́ni ìṣe ìdárayá kejì. Níbí, o máa ṣe ìdárayá ìlò àti ète ètò lórí ibùdó tí a ti palẹ̀ mọ́. Káàdì iṣẹ́, ìpèsè ínà tí a yà sọ́tọ̀, àpẹẹrẹ PV àti thermal tí a kọ àkọlé sí, PPE, ìwé ẹ̀rí: gbogbo rẹ̀ ti ṣetán. O jẹ́rìí ìtọ́ni, palẹ̀ mọ́, fi ìlò bá ìmọ̀ ẹ̀rọ mu lábẹ́ ìṣàkóso, ṣàyẹ̀wò àbájáde ojú, kọ àkọsílẹ̀, ròyìn. Olùkọ́ rẹ kọ́kọ́ ṣe ìfihàn, ó ṣàkóso ìdárayá rẹ, ó béèrè ìdí èrò rẹ, ó sì jẹ́rìí ẹ̀rí. Ìṣẹ́jú 45, yóò bọ́ sí EVID-02. Bí ète kò bá ye koro, dúró kí o béèrè. Ìbéèrè kutukutu dín owó ju ètò tí a fi sí ipò lọ́nà àṣìṣe. Ìyẹn ni ẹ̀kọ́ ibi yìí.","widget":"content/widgets/itf-conceptual.js","plateData":{"kind":"conceptual","image":"content/plates-opt/S15-workshop-pa02.jpg","lead":"PA02 — Ìdárayá Ìlò Solar PV àti Ète Ètò","points":[{"q":"Ìpalẹ̀mọ́","a":"Àfihàn yàrá ìdárayá solar TVET Nàìjíríà: káàdì iṣẹ́ tí a fọwọ́ sí, ìpèsè ínà tí a ti yà sọ́tọ̀, àwọn àpẹẹrẹ PV àti thermal tí a fi àkọlé sí, PPE àti ìwé ẹ̀rí."},{"q":"Ìṣe rẹ","a":"Jẹ́rìí ìtọ́ni, palẹ̀ mọ́, fi àwọn ìlò bá ìmọ̀ ẹ̀rọ tí ó tọ́ mu lábẹ́ ìṣàkóso, ṣàyẹ̀wò àbájáde ojú, kọ àkọsílẹ̀ kí o sì ròyìn."},{"q":"Olùkọ́ àti ẹ̀rí","a":"Olùkọ́ jẹ́rìí ìyàsọ́tọ̀ àti PPE, ó ṣe ìfihàn, ó ṣàkóso, ó sì béèrè. Gba àkọsílẹ̀ àkíyèsí, ìbéèrè àti ìdáhùn, àti iṣẹ́ tí a fi ọjọ́ sí fún SPV-L1-U04-EVID-02. Àkókò: ìṣẹ́jú 45."}]},"pa":"SPV-L1-U04-PA02","pcs":["1.4","1.5","1.6","1.7"],"evidence":["SPV-L1-U04-EVID-02"],"doc_ref":"PA02"},{"id":"S16","n":16,"sec":"Apá 2 — Àwọn Ìlò Solar PV àti Ète Ètò","secN":2,"type":"widget","unit":"U04","title":"Ìṣàyẹ̀wò Ojú — Pín Ìlò Náà Sí Ẹgbẹ́","lead":"INT-02 · Tẹ láti fi iṣẹ́ kọ̀ọ̀kan sí ìmọ̀ ẹ̀rọ rẹ̀","narration":"Báyìí, ojú rẹ ni yóò ṣe iṣẹ́ náà. Lórí pátákó, iṣẹ́ gidi mẹ́fà ti Nàìjíríà wà: ínà òrùlé ilé ìwòsàn, omi gbígbóná ilé ìgbé akẹ́kọ̀ọ́, ìmọ́lẹ̀ ojú pópó, ẹ̀rọ ìgbẹ èso, ẹ̀rọ ìfa omi kànga, ẹ̀rọ ìtutù solar. Tẹ iṣẹ́ kọ̀ọ̀kan, lẹ́yìn náà tẹ ìmọ̀ ẹ̀rọ rẹ̀: solar PV tàbí solar thermal. Rántí òfin náà: ínà túmọ̀ sí PV, ooru túmọ̀ sí thermal. Lẹ́yìn ìpín kọ̀ọ̀kan, èmi yóò sọ ìdí rẹ̀, kí ìronú náà dúró pẹ̀lú rẹ, kì í ṣe ìdáhùn nìkan. Èyí ni ìṣàyẹ̀wò ojú apá yìí. Pín gbogbo mẹ́fẹ̀ẹ̀fà lọ́nà tí ó tọ́, o sì ti fi hàn pé o lè ka ète kí o tó ka ẹ̀yà.","widget":"content/widgets/itf-classify.js","interaction":"SPV-L1-U04-INT-02","plateData":{"kind":"classify","image":"content/plates-opt/S16-classify-applications.jpg","lead":"Ínà túmọ̀ sí PV. Ooru túmọ̀ sí thermal.","bins":[{"id":"pv","label":"Solar PV (Pánẹ́ẹ̀lì Oòrùn)"},{"id":"thermal","label":"Solar Thermal (Ooru Oòrùn)"}],"items":[{"text":"Ínà òrùlé fún ilé ìwòsàn","bin":"pv","why":"Ilé ìwòsàn nílò agbára ínà — ìmọ́lẹ̀ sí ínà ni iṣẹ́ solar PV."},{"text":"Omi gbígbóná fún ilé ìgbé akẹ́kọ̀ọ́","bin":"thermal","why":"Omi gbígbóná jẹ́ ìgba ooru — solar thermal, kì í ṣe PV."},{"text":"Ìmọ́lẹ̀ ojú pópó solar","bin":"pv","why":"Gílóòbù náà ń ṣiṣẹ́ pẹ̀lú ínà tí a pamọ́ láti pánẹ́ẹ̀lì PV."},{"text":"Ẹ̀rọ ìgbẹ èso solar","bin":"thermal","why":"Ìgbẹ ń lo ooru oòrùn tààrà — ìlò thermal."},{"text":"Ẹ̀rọ ìfa omi kànga tí solar ń mú ṣiṣẹ́","bin":"pv","why":"Mótò ẹ̀rọ ìfa omi náà ń ṣiṣẹ́ pẹ̀lú ínà PV."},{"text":"Ẹ̀rọ ìtutù absorption solar","bin":"thermal","why":"Ìtutù absorption ń ṣiṣẹ́ pẹ̀lú ooru tí a gbà — ìmọ̀ ẹ̀rọ thermal."}]},"pcs":["1.4","1.5","1.6","1.7"],"evidence":["SPV-L1-U04-EVID-02"],"doc_ref":"S14-S15"},{"id":"S17","n":17,"sec":"Apá 2 — Àwọn Ìlò Solar PV àti Ète Ètò","secN":2,"type":"widget","unit":"U04","title":"Ìṣàyẹ̀wò Ìmọ̀ — Apá 2","lead":"CK-02 · Ìgbìyànjú méjì · ọ̀nà EVID-02","narration":"Ibùdó ìṣàyẹ̀wò kejì. Ìbéèrè mẹ́rin lórí àwọn ìmọ̀ ẹ̀rọ méjì, ìtàn solar Nàìjíríà, àti ipa lórí ọrọ̀ ajé àti àyíká. Ìgbìyànjú méjì, èyíkéyìí tí o bá ṣì yóò dá ọ padà sí ìmọ̀ pàtó náà, kì í ṣe gbogbo apá náà. Èyí jẹ́ ìdárayá fún orí rẹ; ọwọ́ rẹ yóò fi ọgbọ́n iṣẹ́ hàn ní yàrá ìdárayá. Ronú bí olùrànlọ́wọ́ lórí ibùdó gidi: kí ni oníbàárà nílò, ìmọ̀ ẹ̀rọ wo ni ó ń ṣe iṣẹ́ náà, kí ni solar sì ń fún Nàìjíríà padà? Dáhùn ní kedere àti ní òtítọ́. Ìyẹn ni bí ìmọ̀ ṣe ń di àṣà. Fi sùúrù ṣe é, ọ̀rẹ́ mi, kí o sì dáhùn bí ọjọ́gbọ́n.","widget":"content/widgets/itf-ck.js","ck":"SPV-L1-U04-CK-02","plateData":{"kind":"ck","attempts":2,"items":[{"type":"choice","text":"Oníbàárà fẹ́ omi gbígbóná fún ilé ìgbé akẹ́kọ̀ọ́. Ìmọ̀ ẹ̀rọ wo ni ó ń ṣe ète yìí?","options":["Solar thermal","Solar PV","Ẹ̀rọ amúnáwá afẹ́fẹ́","Ẹ̀rọ ìṣẹ̀dá biogas"],"answer":0,"feedback":"Omi gbígbóná jẹ́ ìgba ooru — solar thermal. PV yóò fún ni ní ínà, kì í ṣe ooru tààrà.","pc":"1.4"},{"type":"multi","text":"Yan GBOGBO àwọn ọ̀nà tí a ti lo solar PV ní Nàìjíríà.","options":["Ìpèsè ínà ìgberiko","Òpó ìbáraẹnisọ̀rọ̀","Ìfa omi","Ìmọ́lẹ̀ ojú pópó","Ìwákiri èédú"],"answer":[0,1,2,3],"feedback":"Solar PV ti ṣiṣẹ́ fún Nàìjíríà nínú ínà ìgberiko, ìbáraẹnisọ̀rọ̀, ìfa omi àti ìmọ́lẹ̀ ojú pópó fún ọ̀pọ̀lọpọ̀ ọdún. Ìwákiri èédú kì í ṣe ìlò solar.","pc":"1.5"},{"type":"choice","text":"Èwo ni àǹfààní ọrọ̀ ajé ti àwọn ètò solar PV?","options":["Wọ́n ń dá iṣẹ́ sílẹ̀, wọ́n sì ń dín owó epo kù","Wọ́n nílò ìpèsè epo lójoojúmọ́","Ìlú nìkan ni wọ́n ti ń ṣiṣẹ́","Wọ́n rọ́pò ìṣàkóso"],"answer":0,"feedback":"Solar PV ń dá iṣẹ́ sílẹ̀ káàkiri ẹ̀wọ̀n iṣẹ́, ó sì ń dín owó epo kù nígbà tí ó ń fẹ̀ ìráyè sí agbára. Kò nílò ìpèsè epo rárá.","pc":"1.6"},{"type":"choice","text":"Kí ni ó jẹ́ òtítọ́ nípa solar PV nígbà tí ó bá ń ṣiṣẹ́?","options":["Kò tú èéfín, kò sì pariwo","Ó ń tú èéfín bí ẹ̀rọ amúnáwá","Ariwo rẹ̀ pọ̀ tó bẹ́ẹ̀ tí a fi nílò ààbò etí","Ó ń sun epo ní ìdákẹ́jẹ́"],"answer":0,"feedback":"Nígbà ìṣiṣẹ́, PV kò tú nǹkan kan, kò sì pariwo — ìyẹn ni ẹ̀bùn rẹ̀ fún àyíká. Kò sí epo, kò sí èéfín, kò sí ariwo.","pc":"1.7"}]},"pcs":["1.4","1.5","1.6","1.7"],"evidence":["SPV-L1-U04-EVID-02"],"doc_ref":"S16"},{"id":"S18","n":18,"sec":"Apá 3 — Ẹ̀wọ̀n Iṣẹ́ Solar PV","secN":3,"type":"widget","unit":"U04","title":"Ìtàn — Ibi Tí O Bá Mu Nínú Ẹ̀wọ̀n Náà","lead":"Àwọn iṣẹ́ láti ìpèsè dé ìtọ́jú","narration":"Jẹ́ kí n fi ọ̀nà iwájú rẹ hàn ọ. Solar PV kì í ṣe iṣẹ́ kan; ẹ̀wọ̀n ni. A ń ṣe àwọn ẹ̀yà ara, pèsè wọn, tà wọ́n, pín wọn kiri, ṣèrò wọn sínú ètò, fi wọ́n sí ipò, tọ́jú wọn fún ọ̀pọ̀ ọdún. Ìsopọ̀ kọ̀ọ̀kan nílò ènìyàn: olùtọ́jú ilé ìtọ́jú, ẹlẹ́rọ títà, olùrànlọ́wọ́ àṣèrò, olùfi sí ipò, ẹgbẹ́ ìtọ́jú, olùkọ́. Ìwọ ń wọlé ní ìsopọ̀ olùrànlọ́wọ́, ibi tí ó dára láti bẹ̀rẹ̀. Ọjà off-grid Nàìjíríà ń dàgbà, ẹ̀wọ̀n náà sì ń gùn. Èmi náà bẹ̀rẹ̀ pẹ̀lú gbígbé ohun èlò bí ìwọ; lónìí mo ń kọ́ àwọn olùgbé. Ẹ̀wọ̀n náà ní àyè fún ẹni tí ó ṣetán láti kọ́ ọ.","widget":"content/widgets/itf-conceptual.js","plateData":{"kind":"conceptual","image":"content/plates-opt/S18-career-chain.jpg","lead":"Ilé-iṣẹ́ kan, ọ̀pọ̀ ipa","points":[{"q":"Ẹ̀wọ̀n iṣẹ́ náà","a":"Ìpèsè ẹ̀yà ara, títà àti pínkiri, àṣèrò ètò, ìfi sí ipò, àti ìṣiṣẹ́ àti ìtọ́jú. Ìsopọ̀ kọ̀ọ̀kan ń gba ènìyàn tí ó ní ọgbọ́n ọ̀tọ̀ọ̀tọ̀ sí iṣẹ́."},{"q":"Àwọn iṣẹ́ tí o lè dàgbà sí","a":"Olùrànlọ́wọ́ ìfi sí ipò lónìí; olùfi sí ipò, ẹlẹ́rọ ìtọ́jú, ẹlẹ́rọ títà tàbí ilé ìtọ́jú, olùrànlọ́wọ́ àṣèrò, àti olùkọ́ lọ́la. Ẹ̀wọ̀n náà ń san èrè fún òṣìṣẹ́ tí a gbẹ́kẹ̀lé tí ó sì wà láìléwu."},{"q":"Ọjọ́ iwájú àti àǹfààní ọrọ̀ ajé","a":"Ìbéèrè off-grid àti ínà àtìlẹ́yìn tí ń dàgbà ní Nàìjíríà ń mú ilé-iṣẹ́ náà fẹ̀ sí i. Solar ń dín owó epo kù, ó ń dá iṣẹ́ sílẹ̀ ní agbègbè, ó sì ń pa owó agbára mọ́ sínú àwùjọ."}]},"pcs":["2.1","2.2","2.3","2.4"],"evidence":["SPV-L1-U04-EVID-03"],"doc_ref":"S17"},{"id":"S19","n":19,"sec":"Apá 3 — Ẹ̀wọ̀n Iṣẹ́ Solar PV","secN":3,"type":"widget","unit":"U04","title":"Ìfihàn — Fi Ipa Bá Ẹ̀wọ̀n Mu","lead":"Ipa kọ̀ọ̀kan ní ipò àti ààlà","plate_type":"procedural","variant_hint":"S","tds":"SPV-L1-U04-TDS03","narration":"Wo ibùdó ìdárayá. Alábòójútó to káàdì ibùdó márùn-ún sí tábìlì ní tẹ̀lé-n-tẹ̀lé: ìpèsè, pínkiri, dísáìnì, ìfi sí ipò, ìtọ́jú. Olùrànlọ́wọ́ ka káàdì iṣẹ́, ó rìn ẹ̀wọ̀n náà. Ní ibùdó kọ̀ọ̀kan, ó dárúkọ ipa tí ó ń ṣiṣẹ́ níbẹ̀ àti ààlà rẹ̀. Olùtọ́jú ilé ìtọ́jú ń ṣàyẹ̀wò ohun èlò; olùfi sí ipò ń fi ẹ̀rọ sí ipò, ó sì ń so wọ́n lábẹ́ àṣẹ tí a fún un; ẹgbẹ́ ìtọ́jú ń ṣe ìdánwò àti ìṣiṣẹ́. Ó fi káàdì ipa kọ̀ọ̀kan bá ibùdó rẹ̀ mu, ó fi àwòrán náà wé ìtọ́ni, ó sì kọ ọ sílẹ̀. Kíyèsí i: kò pe ipa tí ó ga ju ìpele rẹ̀ lọ ní tirẹ̀ rárá. Mímọ ipò rẹ nínú ẹ̀wọ̀n ni bí o ṣe ń dàgbà.","widget":"content/widgets/itf-demo.js","demo_brief":{"tds":"SPV-L1-U04-TDS03","pa":"SPV-L1-U04-PA03","steps":["Ka káàdì iṣẹ́ kí o sì jẹ́rìí iṣẹ́ àwòrán náà","Rìn àwọn ibùdó márùn-ún: ìpèsè, pínkiri, àṣèrò, ìfi sí ipò, ìtọ́jú","Dárúkọ ipa ní ibùdó kọ̀ọ̀kan àti ààlà àṣẹ rẹ̀","Fi káàdì ipa kọ̀ọ̀kan bá ibùdó rẹ̀ mu","Fi àwòrán náà wé ìtọ́ni, kí o sì kọ àkọsílẹ̀"],"teach_points":["Ìsopọ̀ kọ̀ọ̀kan ń gba ènìyàn sí iṣẹ́","Àwọn ipa ní ààlà àṣẹ","Ìdàgbà ń tẹ̀lé iṣẹ́ àìléwu tí a jẹ́rìí"],"safety":"Ibùdó tí kò ní ínà, PPE, alábòójútó wà níbẹ̀"},"pcs":["2.1","2.2","2.3","2.4"],"evidence":["SPV-L1-U04-EVID-03"],"doc_ref":"S18"},{"id":"S20","n":20,"sec":"Apá 3 — Ẹ̀wọ̀n Iṣẹ́ Solar PV","secN":3,"type":"widget","unit":"U04","title":"Ìṣẹ̀lẹ̀ — Ìyàtọ̀ Nínú Ohun Èlò","lead":"CASE-03 · Ibùdó ìdárayá solar PV tí a ti yà sọ́tọ̀","narration":"Ní ibùdó ìdárayá tí a yà sọ́tọ̀, káàdì iṣẹ́ sọ ìso MC4 àti ohun èlò ìfún-pọ̀ tí ó tọ́. Ẹlẹ́gbẹ́ rẹ kan fún ọ ní ìso tí a lọ́ dípò rẹ̀, ó sọ pé yóò di mú, pé a ń ṣòfò àkókò láti wá ohun èlò náà. O ti mọ ìdáhùn náà. Ọ̀nà tí a sọ wà nítorí ìso tí a lọ́ ń bàjẹ́, ó ń gbóná, ó sì ń fa iná. Ìṣe rẹ: tẹ̀lé ọ̀nà tí a sọ; bí èlò bá sọnù, béèrè ìtọ́sọ́nà, kì í ṣe àròsọ. Ròyìn àìsí èlò náà, pa ibùdó mọ́, dúró de èyí tí ó tọ́. Ìṣe tí ó tọ́ ń dáàbò bo ìdára àti ìtọ́pasẹ̀; ọ̀nà àbùjá ń dá àtúnṣe iṣẹ́ àti ewu. Pinnu.","widget":"content/widgets/itf-case.js","case":"SPV-L1-U04-CASE-03","plateData":{"kind":"case","image":"content/plates-opt/S20-case-tool-deviation.jpg","lead":"Ìso tí ó tọ́ ni a sọ; ọ̀nà àbùjá tí kò tọ́ ni a fún ọ","situation":"Káàdì iṣẹ́ fún ibùdó ìdárayá tí a ti yà sọ́tọ̀ sọ àwọn ìso MC4 pẹ̀lú ohun èlò ìfún-pọ̀ tí ó tọ́. Ohun èlò ìfún-pọ̀ náà sọnù nínú àpótí ohun èlò. Ẹlẹ́gbẹ́ rẹ kan fún ọ ní ìso waya tí a lọ́, ó sọ pé yóò di mú, yóò sì pa àkókò mọ́.","options":[{"text":"Tẹ̀lé ọ̀nà tí a sọ: ròyìn ohun èlò ìfún-pọ̀ tí ó sọnù, béèrè ìtọ́sọ́nà, kí o sì dúró de ohun èlò tí ó tọ́.","safe":true,"why":"Ó tọ́. O tẹ̀lé ọ̀nà náà, o béèrè ìtọ́sọ́nà nínú àṣẹ rẹ, o sì pa iṣẹ́ náà mọ́ láìléwu, ó sì ṣe é tọpa."},{"text":"Ṣe ìso tí a lọ́ náà — yóò di mú, ibùdó náà sì ti wà ní ìyàsọ́tọ̀.","safe":false,"why":"Ewu ni. Àwọn ìso tí a lọ́ ń gbóná, wọ́n sì ń bàjẹ́. Ìyàsọ́tọ̀ lónìí kò mú ìso búburú wà láìléwu lọ́la. Àròsọ jẹ́ iṣẹ́ tí a kọ̀ nínú iṣẹ́ yìí."},{"text":"Lo ìso tí a lọ́ náà báyìí, kí o sì kọ ọ sílẹ̀ fún alábòójútó láti ṣe àtúnṣe lọ́la.","safe":false,"why":"Ewu ni. Fífi ìyàtọ̀ tí a mọ̀ sí ipò àti ríròyìn lẹ́yìn náà ṣì ń dá ewu tí a kò ṣàkóso àti ẹ̀rí tí kò wúlò. Dúró kí ìyàtọ̀ tó wáyé, kì í ṣe lẹ́yìn rẹ̀."}]},"pcs":["2.1","2.2","2.3","2.4"],"evidence":["SPV-L1-U04-EVID-03"],"doc_ref":"S19"},{"id":"S21","n":21,"sec":"Apá 3 — Ẹ̀wọ̀n Iṣẹ́ Solar PV","secN":3,"type":"widget","unit":"U04","title":"Ìṣe Ìdárayá — Kọ́ Ẹ̀wọ̀n Iṣẹ́ Náà","lead":"PA03 + INT-03 · Tẹ àwọn ìpele náà sí ìtò","narration":"Ìtọ́ni ìṣe ìdárayá kẹta, pẹ̀lú ìdárayá nínú rẹ̀. Lórí pátákó, ìpele ẹ̀wọ̀n iṣẹ́ márùn-ún wà ní fífọ́n ká. Tẹ wọ́n sí ìtò tí ó tọ́, láti ìpèsè ẹ̀yà ara dé ìṣiṣẹ́ àti ìtọ́jú. Ìtò náà ṣe pàtàkì nítorí ìpele kọ̀ọ̀kan ń fi iṣẹ́ lé èyí tí ó tẹ̀lé e lọ́wọ́; ìfi-lé-lọ́wọ́ búburú ní òkè yóò di àbùkù ní ìsàlẹ̀. Lẹ́yìn tí o bá kọ́ ẹ̀wọ̀n náà, ìṣe ìdárayá fúnra rẹ̀: fi káàdì ipa bá ibùdó mu lórí àgbègbè iṣẹ́ tí a palẹ̀ mọ́ lábẹ́ ìṣàkóso, ṣàyẹ̀wò àbájáde ojú, kọ àkọsílẹ̀, ròyìn. Ìṣẹ́jú 45, yóò bọ́ sí EVID-03. Kọ́ ẹ̀wọ̀n náà níbí kọ́kọ́, kí ọwọ́ rẹ ti mọ ọ̀nà náà tẹ́lẹ̀.","widget":"content/widgets/itf-sequence.js","interaction":"SPV-L1-U04-INT-03","pa":"SPV-L1-U04-PA03","plateData":{"kind":"sequence","image":"content/plates-opt/S21-sequence-value-chain.jpg","lead":"Tẹ àwọn ìpele náà sí ìtò bí iṣẹ́ ṣe ń ṣàn","items":["Ìpèsè ẹ̀yà ara","Títà àti pínkiri","Àṣèrò ètò","Ìfi sí ipò","Ìṣiṣẹ́ àti ìtọ́jú"],"answer":[0,1,2,3,4],"feedback":"Ìṣàn tí ó tọ́: a pèsè àwọn ẹ̀yà ara, a tà wọ́n, a pín wọn kiri, a ṣèrò wọn sínú ètò, a fi wọ́n sí ipò, lẹ́yìn náà a ṣe ìṣiṣẹ́ àti ìtọ́jú wọn. Ìpele kọ̀ọ̀kan ń fi iṣẹ́ tí a jẹ́rìí lé èyí tí ó tẹ̀lé e lọ́wọ́.","workshop":{"pa":"SPV-L1-U04-PA03","duration":"ìṣẹ́jú 45","evidence":"SPV-L1-U04-EVID-03","action":"Fi àwọn ipa bá àwọn ibùdó mu lórí ibùdó tí a ti palẹ̀ mọ́ lábẹ́ ìṣàkóso, ṣàyẹ̀wò àbájáde ojú, kọ àkọsílẹ̀ kí o sì ròyìn."}},"pcs":["2.1","2.2","2.3","2.4"],"evidence":["SPV-L1-U04-EVID-03"],"doc_ref":"S20-S21"},{"id":"S22","n":22,"sec":"Apá 3 — Ẹ̀wọ̀n Iṣẹ́ Solar PV","secN":3,"type":"video","unit":"U04","title":"Èrò Olùkọ́ — Dídàgbà Nínú Ẹ̀wọ̀n Náà","lead":"Ọ̀rọ̀ kan láti ibi iṣẹ́","narration":"Jẹ́ kí n sọ ohun tí mo rí. Àwọn ọmọkùnrin tí ó bẹ̀rẹ̀ bí olùrànlọ́wọ́, tí wọ́n ń gbé pánẹ́ẹ̀lì, di àtẹ̀gùn mú, ti di olùfi sí ipò àkọ́kọ́ àti olùkọ́ báyìí. Kí ni ó yí padà? Kì í ṣe oríire. Wọ́n pa ààlà mọ́, wọ́n béèrè ìbéèrè, wọ́n kọ iṣẹ́ wọn sílẹ̀ ní òtítọ́, wọn kò sì jẹ́ kí ìgbéraga tì wọ́n kọjá àṣẹ. Ẹ̀wọ̀n solar Nàìjíríà ṣì ń dàgbà; àyè wà fún ọ. Ṣùgbọ́n ilé-iṣẹ́ náà ń gbé òṣìṣẹ́ tí a gbẹ́kẹ̀lé ga, kì í ṣe ẹni tí ó ń ṣe àbájọ. Jẹ́ òṣìṣẹ́ tí a gbẹ́kẹ̀lé yẹn, ọ̀rẹ́ mi. Ìyẹn ni ọ̀nà náà.","video":"content/video/s22-mentor.mp4","pose":"pose3","pcs":["2.1","2.2","2.3","2.4"],"doc_ref":"S22"},{"id":"S23","n":23,"sec":"Apá 3 — Ẹ̀wọ̀n Iṣẹ́ Solar PV","secN":3,"type":"widget","unit":"U04","title":"Ìṣàyẹ̀wò Ìmọ̀ — Apá 3","lead":"CK-03 · Ìgbìyànjú méjì · ọ̀nà EVID-03","narration":"Ibùdó ìṣàyẹ̀wò kẹta. Ìbéèrè mẹ́rin lórí ẹ̀wọ̀n iṣẹ́, àwọn iṣẹ́ inú rẹ̀, ọjọ́ iwájú ilé-iṣẹ́ náà, àti àǹfààní ọrọ̀ ajé rẹ̀. Ìgbìyànjú méjì bí ìgbà gbogbo. Bí o bá ṣì, tún wò ìmọ̀ pàtó náà, kí o sì padà wá pẹ̀lú agbára. Rántí ohun tí apá yìí ń kọ́ ni gidi: ìwọ kò kọ́ àwọn ẹ̀yà àti waya nìkan. Ìwọ ń kọ́ ibi tí o dúró sí nínú ilé-iṣẹ́, àti bí o ṣe lè gòke nínú rẹ̀ láìléwu. Ayẹ̀wò yóò wá òye yẹn ní yàrá ìdárayá. Dáhùn báyìí, ẹ jẹ́ ká wò ohun tí ó dúró ní ìrántí. Ẹ̀wọ̀n náà ní àyè fún ọ, ọ̀rẹ́ mi.","widget":"content/widgets/itf-ck.js","ck":"SPV-L1-U04-CK-03","plateData":{"kind":"ck","attempts":2,"items":[{"type":"sequence","text":"Tẹ àwọn ìpele ẹ̀wọ̀n iṣẹ́ náà sí ìtò bí iṣẹ́ ṣe ń ṣàn.","items":["Ìfi sí ipò","Ìpèsè ẹ̀yà ara","Ìṣiṣẹ́ àti ìtọ́jú","Títà àti pínkiri","Àṣèrò ètò"],"answer":[1,3,4,0,2],"feedback":"Ìpèsè kọ́kọ́, lẹ́yìn náà títà àti pínkiri, àṣèrò, ìfi sí ipò, àti ní òpin ìṣiṣẹ́ àti ìtọ́jú.","pc":"2.1"},{"type":"choice","text":"Ipa wo ni ó jẹ́ ti ìpele ìfi sí ipò nínú ẹ̀wọ̀n náà?","options":["Olùfi sí ipò tí ń fi pánẹ́ẹ̀lì sí ipò, tí ó sì ń so wọ́n lábẹ́ àṣẹ","Olùtọ́jú ilé ìtọ́jú tí ń gba ẹ̀yà ara","Ẹlẹ́rọ títà tí ń sọ owó ètò","Oníṣèrò tí ń ṣe ìwọ̀n àwọn pánẹ́ẹ̀lì"],"answer":0,"feedback":"Olùfi sí ipò ń ṣiṣẹ́ ní ìpele ìfi sí ipò. Ilé ìtọ́jú, títà àti àṣèrò wà ní àwọn ìsopọ̀ mìíràn nínú ẹ̀wọ̀n náà.","pc":"2.2"},{"type":"choice","text":"Kí ni ìdí tí ọjọ́ iwájú iṣẹ́ nínú ilé-iṣẹ́ solar Nàìjíríà fi lágbára?","options":["Ìbéèrè off-grid àti ínà àtìlẹ́yìn tí ń dàgbà ń mú ilé-iṣẹ́ náà fẹ̀ sí i","Solar rọ́pò gbogbo iṣẹ́ mìíràn","Ìpèsè ínà ìlú ti dé gbogbo abúlé","Epo ń di ọ̀fẹ́"],"answer":0,"feedback":"Ìbéèrè off-grid àti ínà àtìlẹ́yìn Nàìjíríà ń dàgbà sí i, nítorí náà ẹ̀wọ̀n iṣẹ́ ń fi àwọn ipa kún un.","pc":"2.3"},{"type":"multi","text":"Yan GBOGBO àwọn àǹfààní ọrọ̀ ajé ti àwọn ètò solar PV.","options":["Ó ń dá iṣẹ́ sílẹ̀ ní agbègbè","Ó ń dín owó epo kù","Ó ń pa owó agbára mọ́ sínú àwùjọ","Ó nílò ìpèsè diesel lójoojúmọ́"],"answer":[0,1,2],"feedback":"Solar ń dá iṣẹ́ sílẹ̀, ó ń dín owó epo kù, ó sì ń pa owó agbára mọ́ agbègbè. Kò nílò ìpèsè diesel.","pc":"2.4"}]},"pcs":["2.1","2.2","2.3","2.4"],"evidence":["SPV-L1-U04-EVID-03"],"doc_ref":"S22"},{"id":"S24","n":24,"sec":"Apá 4 — Àwọn Ọ̀rọ̀ Ìpìlẹ̀ Solar PV","secN":4,"type":"widget","unit":"U04","title":"Ìtàn — Èdè Àkọlé Ẹ̀rọ","lead":"Àwọn ọ̀rọ̀ ìwọ̀n: kW, kWh, kVA, MPPT, Voc, Isc","narration":"Iṣẹ́ kọ̀ọ̀kan ní èdè rẹ̀, solar kò sì yàtọ̀. Gbọ́ àwọn ìpìlẹ̀ lẹ́ẹ̀kan, dáadáa. kW jẹ́ agbára ìṣiṣẹ́ — ìwọ̀n bí iṣẹ́ ṣe ń yára ṣe, bí ìwọ̀n ẹnu omi. kWh jẹ́ agbára — agbára ìṣiṣẹ́ ní ìlọ́po àkókò, bí omi tí ó kún tanki. kVA jẹ́ agbára ìṣiṣẹ́ àpapọ̀ tí inverter gbọdọ̀ gbé. MPPT jẹ́ ọ̀nà ìtọpa tí ó ń fa agbára tí ó pọ̀ jù láti pánẹ́ẹ̀lì. Voc jẹ́ fọ́ltèèjì ìṣí-sílẹ̀; Isc jẹ́ ìṣàn ínà ìso-kúkúrú. Pánẹ́ẹ̀lì sì wà ní monocrystalline, polycrystalline àti thin-film. Àwọn ọ̀rọ̀ wọ̀nyí wà lórí àkọlé ẹ̀rọ àti nínú ìwé olùṣe ẹ̀rọ. Kọ́ wọn níbí, yàrá ìdárayá yóò bá ọ sọ̀rọ̀ ní kedere.","widget":"content/widgets/itf-conceptual.js","plateData":{"kind":"conceptual","image":"content/plates-opt/S24-terminology-context.jpg","lead":"Àwọn ọ̀rọ̀ tí wàá pàdé lórí gbogbo àkọlé ẹ̀rọ","points":[{"q":"Agbára ìṣiṣẹ́ àti agbára","a":"kW jẹ́ agbára ìṣiṣẹ́ — ìwọ̀n ìyára iṣẹ́. kWh jẹ́ agbára — agbára ìṣiṣẹ́ ní ìlọ́po àkókò. kVA jẹ́ agbára ìṣiṣẹ́ àpapọ̀ (apparent power), gbogbo ẹrù ínà tí inverter gbọdọ̀ gbé."},{"q":"Àwọn ọ̀rọ̀ pánẹ́ẹ̀lì àti olùṣàkóso","a":"Voc jẹ́ fọ́ltèèjì ìṣí-sílẹ̀ (open-circuit voltage); Isc jẹ́ ìṣàn ínà ìso-kúkúrú (short-circuit current). MPPT (ìtọpa ibi agbára tí ó pọ̀ jù) ni ọ̀nà tí ó ń fa agbára tí ó pọ̀ jù láti pánẹ́ẹ̀lì. Àwọn ìmọ̀ ẹ̀rọ pánẹ́ẹ̀lì: monocrystalline, polycrystalline, thin-film."},{"q":"Ìdí tí àwọn ọ̀rọ̀ náà fi ṣe pàtàkì","a":"Àwọn ìwé olùṣe ẹ̀rọ àti àwọn àwòrán waya wà ní àwọn ọ̀rọ̀ wọ̀nyí. Bí o bá ka ìwọ̀n kan lọ́nà tí kò tọ́, ìwọ yóò ṣe ìwọ̀n gbogbo ètò náà lọ́nà tí kò tọ́. Ìmọ̀ ọ̀rọ̀ jẹ́ ọgbọ́n ààbò, kì í ṣe ọ̀rọ̀ fún ìfihàn."}]},"pcs":["3.1","3.2","3.3","3.4"],"evidence":["SPV-L1-U04-EVID-04"],"doc_ref":"S23"},{"id":"S25","n":25,"sec":"Apá 4 — Àwọn Ọ̀rọ̀ Ìpìlẹ̀ Solar PV","secN":4,"type":"widget","unit":"U04","title":"Ìfihàn — Ka Àkọlé Ẹ̀rọ","lead":"Ibùdó ìdárayá ń sọ̀rọ̀ ní àwọn ìwọ̀n","plate_type":"procedural","variant_hint":"P","tds":"SPV-L1-U04-TDS04","narration":"Báyìí, a óò ka ibùdó náà fúnra rẹ̀. Èyí ni ibùdó ìdárayá wa — charge controller MPPT, inverter hybrid, àti àkójọpọ̀ bátìrì. Olùrànlọ́wọ́ ka káàdì iṣẹ́, lẹ́yìn náà ó lọ sí àkọlé ẹ̀rọ kọ̀ọ̀kan. Ampere 60 lórí olùṣàkóso. Kilowatt 5 lórí inverter. Fọ́ltèèjì 12, ampere-wákàtí igba lórí bátìrì kọ̀ọ̀kan. Ó sọ ìwọ̀n kọ̀ọ̀kan ní ohùn rara, ó dárúkọ ọ̀rọ̀ tí ó jẹ́ tirẹ̀, ó sì fi wé àpékúrú ìwé olùṣe ẹ̀rọ tí ó wà lórí tábìlì. Lẹ́yìn náà nìkan ni ó kọ àkọsílẹ̀. Àkọlé ẹ̀rọ jẹ́ ìlérí láti ọ̀dọ̀ olùṣe ẹ̀rọ. Iṣẹ́ rẹ ni láti ka ìlérí yẹn gẹ́lẹ́, kì í ṣe ní àbájọ.","widget":"content/widgets/itf-demo.js","demo_brief":{"tds":"SPV-L1-U04-TDS04","pa":"SPV-L1-U04-PA04","steps":["Ka káàdì iṣẹ́ kí o sì jẹ́rìí iṣẹ́ kíkà náà","Wá àkọlé ẹ̀rọ kọ̀ọ̀kan: olùṣàkóso MPPT, inverter hybrid, àkójọpọ̀ bátìrì","Ka ìwọ̀n kọ̀ọ̀kan ní gbangba: 60 A, 5 kW, 12 V 200 Ah","Fi ìwọ̀n kọ̀ọ̀kan bá ọ̀rọ̀ rẹ̀ mu pẹ̀lú àpékúrú ìwé olùṣe ẹ̀rọ","Fi wé káàdì iṣẹ́, kí o sì kọ ọ sí ìwé ẹ̀rí"],"teach_points":["Ka gẹ́lẹ́, kì í ṣe ní àbájọ","Àwọn ìwọ̀n àkọlé ẹ̀rọ jẹ́ ìlérí olùṣe ẹ̀rọ","Àpékúrú ìwé olùṣe ẹ̀rọ jẹ́rìí ọ̀rọ̀ náà"],"safety":"Ibùdó tí kò ní ínà, PPE, alábòójútó wà níbẹ̀","photo_anchor":"Owner-approved training-bay setting from brand/poses (labelled MPPT 60A controller, 5 kW hybrid inverter, 12V 200Ah battery bank)"},"pcs":["3.1","3.2","3.3","3.4"],"evidence":["SPV-L1-U04-EVID-04"],"doc_ref":"S24"},{"id":"S26","n":26,"sec":"Apá 4 — Àwọn Ọ̀rọ̀ Ìpìlẹ̀ Solar PV","secN":4,"type":"widget","unit":"U04","title":"Ìṣẹ̀lẹ̀ — Àbájáde Tí A Kò Retí","lead":"CASE-04 · Ibùdó ìṣọ̀kan ibi iṣẹ́ tí oníbàárà wà","narration":"Ní ibùdó ìṣọ̀kan ibi iṣẹ́, oníbàárà ń dúró de ọ. O ṣàyẹ̀wò àkọlé inverter: kilowatt 5. Ṣùgbọ́n ìwé oníbàárà sọ kVA 5. Ẹlẹ́gbẹ́ rẹ kan kò kà á sí nǹkan: ohun kan náà ni wọ́n, kàn kọ ọ sílẹ̀, kí o sì tẹ̀síwájú. Ṣùgbọ́n wọn kì í ṣe ohun kan náà. kW àti kVA ń wọn nǹkan ọ̀tọ̀ọ̀tọ̀. Èyí jẹ́ àbájáde tí a kò retí; ojúṣe rẹ: kọ ẹ̀rí gẹ́lẹ́ bí o ṣe rí i, ròyìn àìbáramu náà fún alábòójútó. Má yanjú rẹ̀ fúnra rẹ, má buwọ́ lu nǹkan kan. Ìṣe tí ó tọ́ ń dáàbò bo ìtọ́pasẹ̀ àti ìgbẹ́kẹ̀lé oníbàárà; ọ̀nà àbùjá ń dá ẹ̀rí tí kò wúlò. Pinnu.","widget":"content/widgets/itf-case.js","case":"SPV-L1-U04-CASE-04","plateData":{"kind":"case","image":"content/plates-opt/S26-case-unexpected-result.jpg","lead":"Àkọlé ẹ̀rọ àti ìwé oníbàárà kò bá ara wọn mu","situation":"Ní ibùdó ìṣọ̀kan tí oníbàárà wà, àkọlé inverter ka 5 kW nígbà tí ìwé oníbàárà sọ 5 kVA. Ẹlẹ́gbẹ́ rẹ kan sọ pé ohun kan náà ni wọ́n, ó sì rọ̀ ọ́ láti kọ ọ sílẹ̀ kí o sì tẹ̀síwájú. A lè pe alábòójútó lórí fóònù.","options":[{"text":"Kọ àìbáramu náà sílẹ̀ gẹ́lẹ́ bí o ṣe rí i, kí o sì ròyìn rẹ̀ fún alábòójútó kí a tó buwọ́ lu nǹkan kan.","safe":true,"why":"Ó tọ́. O kọ ẹ̀rí òtítọ́ sílẹ̀, o sì ròyìn ohun tí ó kọjá àṣẹ rẹ. kW àti kVA jẹ́ ìwọ̀n ọ̀tọ̀ọ̀tọ̀; ẹni tí ó ní àṣẹ nìkan lè yanjú wọn."},{"text":"Kọ 5 kVA kí ó lè bá ìwé oníbàárà mu — oníbàárà gbọdọ̀ tọ́.","safe":false,"why":"Ewu ni. Kíkọ ohun tí o kò rí ń sọ ẹ̀rí di irọ́. Àkọlé ẹ̀rọ ni òtítọ́ ara; àìbáramu náà gbọdọ̀ jẹ́ ríròyìn, kì í ṣe fífi bo."},{"text":"Ṣe àárín àwọn ìwọ̀n méjèèjì, kí o sì kọ 5 — ó tẹ́ àwọn ìwé méjèèjì lọ́rùn.","safe":false,"why":"Ewu ni. Dídá ìwọ̀n tuntun jẹ́ ìṣẹ̀dá irọ́. Ẹ̀rí gbọdọ̀ fi ohun tí a rí gidi hàn, pẹ̀lú ríròyìn ìyàtọ̀ náà ní ọ̀nà tí ó tọ́."}]},"pcs":["3.1","3.2","3.3","3.4"],"evidence":["SPV-L1-U04-EVID-04"],"doc_ref":"S25"},{"id":"S27","n":27,"sec":"Apá 4 — Àwọn Ọ̀rọ̀ Ìpìlẹ̀ Solar PV","secN":4,"type":"widget","unit":"U04","title":"Ìṣe Ìdárayá — Ìdárayá Ọ̀rọ̀ àti Àmì","lead":"PA04 · ìṣẹ́jú 45 · EVID-04","narration":"Ìtọ́ni ìṣe ìdárayá kẹrin. Níbí, o máa ṣe ìdárayá ọ̀rọ̀ àti àmì lórí àkọlé ẹ̀rọ gidi àti àpékúrú ìwé olùṣe ẹ̀rọ. Ibùdó ti ṣetán: káàdì iṣẹ́, ìpèsè ínà tí a yà sọ́tọ̀, ẹ̀yà tí a fi àkọlé sí, PPE, ìwé ẹ̀rí. O jẹ́rìí ìtọ́ni, ka àwọn ọ̀rọ̀, ṣe àlàyé wọn lábẹ́ ìṣàkóso, fi àmì bá ìtumọ̀ mu, ṣàyẹ̀wò àbájáde ojú, kọ àkọsílẹ̀, ròyìn. Olùkọ́ rẹ ṣe ìfihàn ọ̀nà kíkà, ó ṣàkóso ìdárayá rẹ, ó sì béèrè nípa ọ̀rọ̀ kọ̀ọ̀kan. Ìṣẹ́jú 45, yóò bọ́ sí EVID-04. Ka gẹ́lẹ́: nínú iṣẹ́ yìí, 'ó súnmọ́' jẹ́ ọ̀rọ̀ mìíràn fún 'kò tọ́'. Olùṣàyẹ̀wò rẹ yóò dúpẹ́ lọ́wọ́ rẹ lọ́jọ́ kan.","widget":"content/widgets/itf-conceptual.js","plateData":{"kind":"conceptual","image":"content/plates-opt/S27-workshop-pa04.jpg","lead":"PA04 — Ìdárayá Àwọn Ọ̀rọ̀ Ìpìlẹ̀ Solar PV àti Àmì","points":[{"q":"Ìpalẹ̀mọ́","a":"Àfihàn yàrá ìdárayá solar TVET Nàìjíríà: káàdì iṣẹ́ tí a fọwọ́ sí, ìpèsè ínà tí a ti yà sọ́tọ̀, àwọn ẹ̀yà tí a fi àkọlé sí pẹ̀lú àkọlé ẹ̀rọ, àpékúrú ìwé olùṣe ẹ̀rọ, PPE àti ìwé ẹ̀rí."},{"q":"Ìṣe rẹ","a":"Jẹ́rìí ìtọ́ni, ka àwọn ọ̀rọ̀ kí o sì ṣe àlàyé wọn lábẹ́ ìṣàkóso, fi àwọn àmì bá ìtumọ̀ mu, ṣàyẹ̀wò àbájáde ojú, kọ àkọsílẹ̀ kí o sì ròyìn."},{"q":"Olùkọ́ àti ẹ̀rí","a":"Olùkọ́ jẹ́rìí ìyàsọ́tọ̀ àti PPE, ó ṣe ìfihàn, ó ṣàkóso, ó sì béèrè. Gba àkọsílẹ̀ àkíyèsí, ìbéèrè àti ìdáhùn, àti iṣẹ́ tí a fi ọjọ́ sí fún SPV-L1-U04-EVID-04. Àkókò: ìṣẹ́jú 45."}]},"pa":"SPV-L1-U04-PA04","pcs":["3.1","3.2","3.3","3.4"],"evidence":["SPV-L1-U04-EVID-04"],"doc_ref":"PA04"},{"id":"S28","n":28,"sec":"Apá 4 — Àwọn Ọ̀rọ̀ Ìpìlẹ̀ Solar PV","secN":4,"type":"widget","unit":"U04","title":"Ìṣàyẹ̀wò Ojú — Ṣàyẹ̀wò Àkọlé Ẹ̀rọ","lead":"INT-04 · Tẹ pápá tí ìbéèrè kọ̀ọ̀kan ń béèrè","narration":"Ojú sí àkọlé ẹ̀rọ, ọ̀rẹ́ mi. Èmi yóò béèrè ìwọ̀n kan, ìwọ yóò sì tẹ pápá gẹ́lẹ́ lórí àkọlé pánẹ́ẹ̀lì tí ó dáhùn. Fọ́ltèèjì ìṣí-sílẹ̀. Ìṣàn ínà ìso-kúkúrú. Agbára tí ó pọ̀ jù. Ọ̀nà ìtọpa lórí àkọlé olùṣàkóso. Títẹ kọ̀ọ̀kan jẹ́ ìpinnu, èmi yóò sì sọ ìdí tí pápá náà fi tọ́ tàbí kò tọ́. Èyí ni bí olùṣàyẹ̀wò yóò ṣe dán ọ wò ní yàrá ìdárayá: kì í ṣe kíkà ìtumọ̀, ṣùgbọ́n wíwá òtítọ́ lórí àkọlé ní kíákíá àti lọ́nà tí ó tọ́. Fi sùúrù ṣe é. Kíkà tí ó ṣọ́ra borí àbájọ tí ó yára nígbà gbogbo.","widget":"content/widgets/itf-hotspot.js","interaction":"SPV-L1-U04-INT-04","plateData":{"kind":"hotspot","image":"content/plates-opt/S28-nameplate-inspection.jpg","lead":"Tẹ pápá tí ó dáhùn ìbéèrè kọ̀ọ̀kan","spots":[{"id":"voc","x":8,"y":18,"w":38,"h":16,"label":"Voc 49.5 V","why":"Voc jẹ́ fọ́ltèèjì ìṣí-sílẹ̀ — fọ́ltèèjì pánẹ́ẹ̀lì nígbà tí kò sí ẹrù tí a so mọ́ ọn."},{"id":"isc","x":8,"y":40,"w":38,"h":16,"label":"Isc 13.9 A","why":"Isc jẹ́ ìṣàn ínà ìso-kúkúrú — ìṣàn ínà nígbà tí a so àwọn ẹnu rẹ̀ pọ̀ láìsí ẹrù."},{"id":"pmax","x":54,"y":18,"w":38,"h":16,"label":"Pmax 550 W","why":"Pmax jẹ́ agbára tí ó pọ̀ jù tí pánẹ́ẹ̀lì ń fún ní ibi agbára rẹ̀ tí ó pọ̀ jù."},{"id":"mppt","x":54,"y":40,"w":38,"h":16,"label":"MPPT 60 A","why":"MPPT jẹ́ ọ̀nà ìtọpa; àkọlé olùṣàkóso fi ìṣàn ínà tí a fún ní àṣẹ hàn."}],"tasks":[{"ask":"Tẹ fọ́ltèèjì ìṣí-sílẹ̀.","spot":"voc"},{"ask":"Tẹ ìṣàn ínà ìso-kúkúrú.","spot":"isc"},{"ask":"Tẹ ìwọ̀n agbára tí ó pọ̀ jù.","spot":"pmax"},{"ask":"Tẹ àkọlé ọ̀nà ìtọpa olùṣàkóso.","spot":"mppt"}]},"pcs":["3.1","3.2","3.3","3.4"],"evidence":["SPV-L1-U04-EVID-04"],"doc_ref":"S26-S27"},{"id":"S29","n":29,"sec":"Apá 4 — Àwọn Ọ̀rọ̀ Ìpìlẹ̀ Solar PV","secN":4,"type":"widget","unit":"U04","title":"Ìṣàyẹ̀wò Ìmọ̀ — Apá 4","lead":"CK-04 · Ìgbìyànjú méjì · ọ̀nà EVID-04","narration":"Ibùdó ìṣàyẹ̀wò kẹrin, ìṣàyẹ̀wò èdè náà. Ìbéèrè mẹ́rin: kíkọ àwọn ọ̀rọ̀ ìpìlẹ̀, ṣíṣe àlàyé wọn, kíkà wọn nínú ìwé olùṣe ẹ̀rọ, àti lílo wọn lórí àwòrán waya. Ìgbìyànjú méjì. Bí ọ̀rọ̀ kan bá yọ lọ́wọ́ rẹ, tún wò ìtumọ̀ rẹ̀, kí o sì padà wá. Àwọn ọ̀rọ̀ wọ̀nyí ni ohun èlò tí o kò lè gbé sínú àpótí ohun èlò, ṣùgbọ́n ìwọ yóò lò wọ́n ní gbogbo ọjọ́ ayé solar rẹ. Ayẹ̀wò yóò tọ́ka sí àkọlé ẹ̀rọ, yóò sì ní kí o kà á. Lẹ́yìn ibùdó ìṣàyẹ̀wò yìí, ó yẹ kí o lè dáhùn láìsí ẹ̀rù. Ẹ jẹ́ ká wò. Àwọn ọ̀rọ̀ náà ti di ohun èlò rẹ báyìí.","widget":"content/widgets/itf-ck.js","ck":"SPV-L1-U04-CK-04","plateData":{"kind":"ck","attempts":2,"items":[{"type":"multi","text":"Yan GBOGBO àwọn ọ̀rọ̀ ìpìlẹ̀ solar PV tí a dárúkọ nínú NOS.","options":["kVA","kW","kWh","MPPT","Voc","Isc","RPM"],"answer":[0,1,2,3,4,5],"feedback":"NOS kọ kVA, kW, kWh, MPPT, Voc àti Isc, pẹ̀lú àwọn ìmọ̀ ẹ̀rọ pánẹ́ẹ̀lì tí ó wọ́pọ̀. RPM jẹ́ ọ̀rọ̀ ẹ́ńjìnì, kì í ṣe ìwọ̀n PV.","pc":"3.1"},{"type":"choice","text":"Kí ni kWh ń wọn?","options":["Agbára — agbára ìṣiṣẹ́ ní ìlọ́po àkókò","Agbára ìṣiṣẹ́ — ìwọ̀n ìyára iṣẹ́","Fọ́ltèèjì nígbà tí ìso ṣí sílẹ̀","Ìṣàn ínà nígbà ìso-kúkúrú"],"answer":0,"feedback":"kWh jẹ́ agbára: kilowatt kan tí ó dúró fún wákàtí kan. kW ni ìwọ̀n ìyára; kWh ni iye tí a fún.","pc":"3.2"},{"type":"choice","text":"Nínú ìwé olùṣe ẹ̀rọ, Voc sọ fún ọ pé…","options":["fọ́ltèèjì pánẹ́ẹ̀lì nígbà tí kò sí ẹrù tí a so mọ́ ọn","ìṣàn ínà pánẹ́ẹ̀lì lábẹ́ ẹrù kíkún","ìwọ̀n agbára bátìrì","ìṣiṣẹ́ dáadáa inverter"],"answer":0,"feedback":"Voc jẹ́ fọ́ltèèjì ìṣí-sílẹ̀ — a wọn ọ́ nígbà tí kò sí nǹkan tí ó ń fa ìṣàn ínà. Ó jẹ́ fọ́ltèèjì tí ó ga jù tí pánẹ́ẹ̀lì ń fi hàn.","pc":"3.3"},{"type":"choice","text":"Kí ni ìdí tí ìmọ̀ ọ̀rọ̀ fi ṣe pàtàkì nígbà kíkà àwòrán waya?","options":["Àwọn àmì àti ìwọ̀n àwòrán wà ní àwọn ọ̀rọ̀ wọ̀nyí, nítorí náà kíkà ọ̀kan lọ́nà tí kò tọ́ yóò ṣe ìwọ̀n ètò náà lọ́nà tí kò tọ́","Àwòrán ń lo àwòrán nìkan, kò sí ọ̀rọ̀","Àwọn ọ̀rọ̀ jẹ́ ọ̀ṣọ́ tí kò ṣe dandan","Àwọn ẹlẹ́rọ nìkan ni ó nílò àwọn ọ̀rọ̀ náà"],"answer":0,"feedback":"Àwọn àwòrán waya fi àkọlé sí gbogbo ìwọ̀n àti àmì ní àwọn ọ̀rọ̀ PV. Bí o bá ka Voc tàbí Isc lọ́nà tí kò tọ́, ìwọ yóò ṣe ìwọ̀n ààbò àti okùn lọ́nà tí kò tọ́ — ọ̀ràn ààbò ni, kì í ṣe ọ̀ràn ìkọ̀wé.","pc":"3.4"}]},"pcs":["3.1","3.2","3.3","3.4"],"evidence":["SPV-L1-U04-EVID-04"],"doc_ref":"S28"},{"id":"S30","n":30,"sec":"Apá 5 — Ìṣọ̀kan àti Ìfi Iṣẹ́ Lé Lọ́wọ́","secN":5,"type":"widget","unit":"U04","title":"Ìtàn — So Àwọn Ẹ̀yà Náà Pọ̀","lead":"Òfin kan rìn nínú gbogbo ẹ̀ka náà","narration":"A ti rìn apá mẹ́rin, báyìí a óò so wọ́n pọ̀ di àṣà kan. Ṣe ìdámọ̀ kọ́kọ́. Ṣàyẹ̀wò ìtọ́ni. Palẹ̀ mọ́ láìléwu. Ṣe ìṣe nínú ipa olùrànlọ́wọ́ rẹ nìkan. Ròyìn ohunkóhun tí kò bá ye ọ. Òfin yẹn rìn nínú ìdámọ̀ isọdọtun, ìfi-ìlò-bá-ètò-mu, ẹ̀wọ̀n iṣẹ́, àti èdè àkọlé ẹ̀rọ. Nínú apá òpin yìí, o máa ṣe ìdárayá ìfi-lé-lọ́wọ́: àkókò tí iṣẹ́ rẹ di ojúṣe ẹlòmíràn. Ìfi-lé-lọ́wọ́ tí ó dára jẹ́ òtítọ́, kíkún, tí a fi ọjọ́ sí. Ó sọ fún ẹni tí ó tẹ̀lé e ohun tí a ṣe, tí a ṣàyẹ̀wò, àti ohun tí ó kù. Ìyẹn ni bí ìgbẹ́kẹ̀lé ṣe ń rìn nínú ẹ̀wọ̀n.","widget":"content/widgets/itf-conceptual.js","plateData":{"kind":"conceptual","image":"content/plates-opt/S30-integration-context.jpg","lead":"Òfin àgbà ti ẹ̀ka náà","points":[{"q":"Òfin kan, apá mẹ́rin","a":"Ṣe ìdámọ̀ kọ́kọ́, ṣàyẹ̀wò ìtọ́ni, palẹ̀ mọ́ láìléwu, ṣe ìṣe nínú ipa olùrànlọ́wọ́ tí a fún ọ nìkan, kí o sì ròyìn ohunkóhun tí kò bá ye ọ."},{"q":"Ohun tí ìfi-lé-lọ́wọ́ jẹ́","a":"Àkókò tí iṣẹ́ rẹ di ojúṣe ẹlòmíràn. Ó gbọdọ̀ jẹ́ òtítọ́, kíkún, tí a fi ọjọ́ sí — ohun tí a ṣe, ohun tí a ṣàyẹ̀wò, ohun tí ó kù."},{"q":"Ìdí tí ìṣọ̀kan fi ṣe pàtàkì","a":"Ayẹ̀wò kò dán àwọn òtítọ́ ìdákan wò. Ó ń wo gbogbo àṣà náà láti ìbẹ̀rẹ̀ dé òpin: ìdámọ̀, ìpalẹ̀mọ́, ìrànlọ́wọ́, ìṣàyẹ̀wò, àkọsílẹ̀, ìròyìn."}]},"pcs":["1.1","1.2","1.3","1.4","1.5","1.6","1.7","2.1","2.2","2.3","2.4","3.1","3.2","3.3","3.4"],"evidence":["SPV-L1-U04-EVID-01","SPV-L1-U04-EVID-02","SPV-L1-U04-EVID-03","SPV-L1-U04-EVID-04"],"doc_ref":"S29"},{"id":"S31","n":31,"sec":"Apá 5 — Ìṣọ̀kan àti Ìfi Iṣẹ́ Lé Lọ́wọ́","secN":5,"type":"widget","unit":"U04","title":"Ìfihàn — Parí Ìfi-Lé-Lọ́wọ́ Náà","lead":"Ṣàyẹ̀wò, kọ àkọsílẹ̀, ròyìn, fi lé lọ́wọ́","plate_type":"procedural","variant_hint":"S","tds":null,"narration":"Wo ibùdó ìfi-lé-lọ́wọ́ náà. Olùrànlọ́wọ́ parí iṣẹ́ rẹ̀, ó sì ṣe ìṣàyẹ̀wò ojú: àkọlé tọ́, tábìlì mọ́, a ka gbogbo ohun èlò, ìyàsọ́tọ̀ agbára ínà ṣì hàn. Ó ṣí ìwé ẹ̀rí, ó kọ ohun tí ó ṣe, ìtọ́ni tí ó tẹ̀lé, àbájáde tí ó ṣàyẹ̀wò. Ó fi ọjọ́ sí i, ó buwọ́ lu orúkọ rẹ̀, kì í ṣe ti alábòójútó. Lẹ́yìn náà ó pe alábòójútó, ó ròyìn ní ohùn rara, ó fi ìwé náà lé e lọ́wọ́. Bí nǹkan kan bá ṣì wà ní ṣíṣí, ó sọ ọ ní kedere; kò sí àlàfo tí ó farapamọ́. Alábòójútó ṣàyẹ̀wò, ó sì jẹ́wọ́. Ìyẹn ni ìfi-lé-lọ́wọ́ tí ó pé: òtítọ́, kedere, tí a lè tọpa láti ìgbésẹ̀ àkọ́kọ́ dé ìgbésẹ̀ ìkẹyìn.","widget":"content/widgets/itf-demo.js","demo_brief":{"source":"IDD integration band + CASE-05 (no fifth TDS exists; D1/D6)","steps":["Ṣe ìṣàyẹ̀wò ojú: àwọn àkọlé, tábìlì, ohun èlò, ipò ìyàsọ́tọ̀","Kọ ohun tí a ṣe, ìtọ́ni tí a tẹ̀lé, àti àbájáde tí a ṣàyẹ̀wò","Fi ọjọ́ sí ìwé ẹ̀rí, kí o sì buwọ́ lu gẹ́gẹ́ bí olùrànlọ́wọ́","Ròyìn ní gbangba fún alábòójútó, sọ ohunkóhun tí ó ṣì wà ní ṣíṣí","Fi ìwé náà lé e lọ́wọ́; alábòójútó ṣàyẹ̀wò, ó sì jẹ́wọ́"],"teach_points":["Òtítọ́, kíkún, tí a fi ọjọ́ sí","A sọ àwọn nǹkan tí ó ṣì wà ní ṣíṣí, a kì í fi pamọ́","Olùrànlọ́wọ́ buwọ́ lu bí olùrànlọ́wọ́ — kì í ṣe fún alábòójútó rara"],"safety":"Ibùdó tí kò ní ínà, PPE, alábòójútó wà níbẹ̀ nígbà ìfi-lé-lọ́wọ́"},"pcs":["1.1","1.2","1.3","3.1","3.2"],"evidence":["SPV-L1-U04-EVID-01","SPV-L1-U04-EVID-04"],"doc_ref":"S29-S30"},{"id":"S32","n":32,"sec":"Apá 5 — Ìṣọ̀kan àti Ìfi Iṣẹ́ Lé Lọ́wọ́","secN":5,"type":"widget","unit":"U04","title":"Ìṣẹ̀lẹ̀ — Ìfi-Lé-Lọ́wọ́ Tí Kò Pé","lead":"CASE-05 · Ibùdó ìfi-lé-lọ́wọ́ àti àyẹ̀wò ẹ̀rí","narration":"Ní ibùdó àyẹ̀wò ẹ̀rí, ìwé ìfi-lé-lọ́wọ́ ẹlẹ́gbẹ́ rẹ fẹ́rẹ̀ẹ́ pé. Fẹ́rẹ̀ẹ́. Ọjọ́ sọnù, òpó ìsopọ̀ PC sì ṣófo. Ó sọ pé kàn fi ránṣẹ́ bẹ́ẹ̀, ayẹ̀wò yóò yé e. O ti kọ́ ẹ̀kọ́ tí ó dára ju. Ẹ̀rí tí kò ní ọjọ́ àti ìsopọ̀ PC kò ṣe é jẹ́rìí; ẹ̀rí tí a kò lè jẹ́rìí kò wúlò. Ìṣe rẹ: parí ìṣàyẹ̀wò ojú àti ìròyìn ìfi-lé-lọ́wọ́: fi ọjọ́ sí i, kún ìsopọ̀ PC, sọ ohun tí ó ṣì wà ní ṣíṣí, kí a tó fi ránṣẹ́. Ìṣe tí ó tọ́ ń dáàbò bo ìtọ́pasẹ̀ àti ìtẹ̀síwájú ètò ìkẹ́kọ̀ọ́; ọ̀nà àbùjá ń dá ẹ̀rí tí kò wúlò. Pinnu, ọ̀rẹ́ mi.","widget":"content/widgets/itf-case.js","case":"SPV-L1-U04-CASE-05","plateData":{"kind":"case","image":"content/plates-opt/S32-case-incomplete-handover.jpg","lead":"Ìwé tí ó fẹ́rẹ̀ẹ́ pé jẹ́ ìwé tí kò pé","situation":"Ní ibùdó ìfi-lé-lọ́wọ́ àti àyẹ̀wò ẹ̀rí, ìwé ẹlẹ́gbẹ́ rẹ kan kò ní ọjọ́ àti òpó ìsopọ̀ PC. Ó rọ̀ ọ́ láti fi ránṣẹ́ bí ó ṣe wà nítorí ayẹ̀wò yóò yé e. Ìfiranṣẹ́ yóò parí ní ìṣẹ́jú mẹ́wàá.","options":[{"text":"Parí ìṣàyẹ̀wò ojú àti ìròyìn ìfi-lé-lọ́wọ́: fi ọjọ́ kún un, kún ìsopọ̀ PC, sọ àwọn nǹkan tí ó ṣì wà ní ṣíṣí, lẹ́yìn náà fi ránṣẹ́.","safe":true,"why":"Ó tọ́. O parí ìṣàyẹ̀wò àti ìròyìn náà nínú ipa rẹ. Ẹ̀rí tí a fi ọjọ́ sí tí ó sì sopọ̀ mọ́ PC ṣe é jẹ́rìí — ìyẹn ni ó mú kí ó wúlò."},{"text":"Fi ránṣẹ́ bí ó ṣe wà — ayẹ̀wò mọ̀ pé iṣẹ́ náà wáyé lónìí.","safe":false,"why":"Ẹ̀rí tí kò wúlò. Láìsí ọjọ́ àti ìsopọ̀ PC, ayẹ̀wò kò lè jẹ́rìí òtítọ́ tàbí ìkún. Ìmọ̀ àbájọ kì í ṣe ẹ̀rí."},{"text":"Fi ọjọ́ àná kún un láti inú ìrántí kí ìwé náà lè jọ pé ó pé.","safe":false,"why":"Ìṣẹ̀dá irọ́. Ọjọ́ àbájọ ń sọ àkọsílẹ̀ di irọ́. Ẹ̀rí gbọdọ̀ jẹ́ òtítọ́ àti ti báyìí — ròyìn àlàfo náà dípò dídá ìwọ̀n tuntun."}]},"pcs":["1.1","1.2","1.3"],"evidence":["SPV-L1-U04-EVID-01"],"doc_ref":"S29"},{"id":"S33","n":33,"sec":"Apá 5 — Ìṣọ̀kan àti Ìfi Iṣẹ́ Lé Lọ́wọ́","secN":5,"type":"widget","unit":"U04","title":"Ìṣe Ìdárayá — Ìṣetán Àpapọ̀","lead":"Gbogbo ìṣe mẹ́rin, olùrànlọ́wọ́ kan tí ó ṣetán","narration":"Èyí ni ìtọ́ni ìṣetán fún gbogbo ọjọ́ yàrá ìdárayá. Ìṣe mẹ́rin ń dúró de ọ: ìdámọ̀ orísun, ìfi-ìlò-bá-ètò-mu, àwòrán ẹ̀wọ̀n iṣẹ́, àti ìdárayá ọ̀rọ̀. Kọ̀ọ̀kan rìn fún ìṣẹ́jú 45 lábẹ́ ìṣàkóso tààrà, kọ̀ọ̀kan ń bọ́ sí ọ̀nà ẹ̀rí tirẹ̀. Kí o tó bẹ̀rẹ̀ èyíkéyìí, jẹ́rìí nǹkan márùn-ún: ìtọ́ni ye koro, ibùdó wà ní ìyàsọ́tọ̀ àti ààbò, PPE rẹ tọ́, àwọn ohun èlò àti ohun ìní bá káàdì iṣẹ́ mu, ìwé ẹ̀rí rẹ sì ti ṣetán. Bí èyíkéyìí nínú márùn-ún bá kùnà, dúró kí o sì ròyìn. Bẹ̀rẹ̀ nìgbà tí ohun gbogbo bá ṣetán. Gbólóhùn yẹn ni ìyàtọ̀ láàárín ọjọ́gbọ́n àti ẹni tí ó ń ṣe àbájọ.","widget":"content/widgets/itf-conceptual.js","plateData":{"kind":"conceptual","image":"content/plates-opt/S33-integrated-readiness.jpg","lead":"PA01–PA04 · ìṣẹ́jú 45 kọ̀ọ̀kan · ọ̀nà ẹ̀rí mẹ́rin","points":[{"q":"Àwọn ìṣe mẹ́rin","a":"PA01 ìdámọ̀ orísun (EVID-01), PA02 ìlò àti ète (EVID-02), PA03 àwòrán ẹ̀wọ̀n iṣẹ́ (EVID-03), PA04 ọ̀rọ̀ àti àmì (EVID-04)."},{"q":"Àwọn ìṣàyẹ̀wò ìṣetán márùn-ún","a":"Ìtọ́ni ye koro; ibùdó wà ní ìyàsọ́tọ̀ àti ààbò; PPE tọ́; ohun èlò àti ohun ìní bá káàdì iṣẹ́ mu; ìwé ẹ̀rí ṣetán. Ìkùnà èyíkéyìí = dúró kí o sì ròyìn."},{"q":"Ààlà náà dúró fún gbogbo ọjọ́","a":"Kò sí ìso waya tí ínà wà nínú rẹ̀, kò sí ìwádìí ìdákan, kò sí ìbuwọ́lu. Gbogbo ìṣe wà nínú ipa olùrànlọ́wọ́ Ìpele 1 lábẹ́ ìṣàkóso tààrà."}]},"pa":"SPV-L1-U04-PA01","pcs":["1.1","1.2","1.3","1.4","1.5","1.6","1.7","2.1","2.2","2.3","2.4","3.1","3.2","3.3","3.4"],"evidence":["SPV-L1-U04-EVID-01","SPV-L1-U04-EVID-02","SPV-L1-U04-EVID-03","SPV-L1-U04-EVID-04"],"doc_ref":"S30"},{"id":"S34","n":34,"sec":"Apá 5 — Ìṣọ̀kan àti Ìfi Iṣẹ́ Lé Lọ́wọ́","secN":5,"type":"widget","unit":"U04","title":"Ìṣàyẹ̀wò Ojú — Ìròyìn Ìfi-Lé-Lọ́wọ́","lead":"Òtítọ́, kíkún, ọjọ́, ìjẹ́rìí","narration":"Ìṣàyẹ̀wò ojú ìkẹyìn ti ẹ̀ka náà. Wo ìròyìn ìfi-lé-lọ́wọ́ bí olùṣàyẹ̀wò yóò ṣe wò ó. Ṣé a kọ gbogbo ìṣe sílẹ̀ pẹ̀lú ìtọ́ni tí ó tẹ̀lé? Ṣé a sọ àbájáde tí a ṣàyẹ̀wò ní kedere, pẹ̀lú ohun tí ó ṣì wà ní ṣíṣí? Ṣé a fi ọjọ́ sí ìwé náà, ẹni tí ó tọ́ sì buwọ́ lu: ìwọ bí olùrànlọ́wọ́, alábòójútó bí alábòójútó? Ṣé ọwọ̀n ìsopọ̀ PC tọ́ka sí àwọn ìpìlẹ̀ ìdájọ́ gẹ́lẹ́ tí iṣẹ́ náà ń ṣe àtìlẹ́yìn? Bí ìdáhùn èyíkéyìí bá jẹ́ rárá, ìfi-lé-lọ́wọ́ kò pé. Ṣe àtúnṣe àkọsílẹ̀, kì í ṣe ìtàn. Ìròyìn tí olùṣàyẹ̀wò lè jẹ́rìí ní iye ju iṣẹ́ pípé tí a kò lè fi hàn.","widget":"content/widgets/itf-procedural.js","plateData":{"kind":"procedural","image":"content/plates-opt/S34-handover-report-check.jpg","lead":"Ka ìròyìn náà bí ayẹ̀wò yóò ṣe kà á","steps":["Gbogbo ìṣe tí a kọ sílẹ̀ dárúkọ ìtọ́ni tí ó tẹ̀lé.","A sọ àbájáde tí a ṣàyẹ̀wò ní kedere, pẹ̀lú ohunkóhun tí ó ṣì wà ní ṣíṣí.","A fi ọjọ́ sí ìwé náà, a sì buwọ́ lu: olùrànlọ́wọ́ bí olùrànlọ́wọ́, alábòójútó bí alábòójútó.","Òpó ìsopọ̀ PC tọ́ka sí àwọn àṣàyẹ̀wò gẹ́lẹ́ tí iṣẹ́ náà ń ṣe àtìlẹ́yìn fún.","A ṣe àtúnṣe àlàfo èyíkéyìí nínú àkọsílẹ̀ kí a tó fi ránṣẹ́ — a kì í fi bo."]},"pcs":["1.1","1.2","1.3","3.1","3.2"],"evidence":["SPV-L1-U04-EVID-01","SPV-L1-U04-EVID-04"],"doc_ref":"S29"},{"id":"S35","n":35,"sec":"Apá 5 — Ìṣọ̀kan àti Ìfi Iṣẹ́ Lé Lọ́wọ́","secN":5,"type":"widget","unit":"U04","title":"Ìṣàyẹ̀wò Ìmọ̀ — Ìṣọ̀kan","lead":"CK-05 · Ìgbìyànjú méjì · CASE-05 so mọ́ ọn","narration":"Ibùdó ìṣàyẹ̀wò ìdàpọ̀. Ìbéèrè mẹ́ta láti inú ìṣẹ̀lẹ̀ ìfi-lé-lọ́wọ́ àti àṣà gbogbo ẹ̀ka náà. Ìgbìyànjú méjì, bí ìgbà gbogbo. Ìṣàyẹ̀wò yìí béèrè ohun tí ìwọ yóò ṣe nígbà tí àwọn ẹ̀yà bá papọ̀: ìtọ́ni forígbárí, ẹ̀rí kò pé, àbájáde kò bá ìretí mu. Ìdáhùn àìléwu kan ṣoṣo wà tí ó rìn nínú gbogbo wọn — dúró, jẹ́rìí, kọ àkọsílẹ̀ ní òtítọ́, ròyìn. Bí o bá lè gbé ìdáhùn yẹn lọ sí yàrá ìdárayá, o ti ṣetán fún ìdánwò oníàmì àti fún ojú ayẹ̀wò. Dáhùn báyìí, ọ̀rẹ́ mi. Fi hàn mí pé àṣà náà ti di tirẹ. Àṣà náà ni gbogbo ẹ̀ka náà.","widget":"content/widgets/itf-ck.js","ck":"SPV-L1-U04-CK-05","plateData":{"kind":"ck","attempts":2,"items":[{"type":"choice","text":"Ìwé ìfi-lé-lọ́wọ́ kan kò ní ọjọ́ àti ìsopọ̀ PC rẹ̀. Kí ni ìwọ yóò ṣe?","options":["Parí ìṣàyẹ̀wò àti ìròyìn dáadáa kí o tó fi ránṣẹ́","Fi ránṣẹ́ bí ó ṣe wà; ayẹ̀wò yóò yé e","Ṣe àbájọ ọjọ́ kan kí ó lè jọ pé ó pé"],"answer":0,"feedback":"Ẹ̀rí gbọdọ̀ ní ọjọ́ àti ìsopọ̀ PC kí ó lè ṣe é jẹ́rìí. Parí àkọsílẹ̀ náà ní òtítọ́ kí o tó fi ránṣẹ́ — má ṣe ṣe àbájọ tàbí fi àlàfo ránṣẹ́ rara.","pc":"1.1"},{"type":"choice","text":"Kíkà àkọlé ẹ̀rọ kò bá ìwé oníbàárà mu. Ojúṣe rẹ ni láti…","options":["kọ gẹ́lẹ́ ohun tí a rí sílẹ̀, kí o sì ròyìn àìbáramu náà","kọ ìwọ̀n oníbàárà kí àlàáfíà lè wà","ṣe àárín àwọn ìwọ̀n méjèèjì"],"answer":0,"feedback":"Kọ òtítọ́ ara sílẹ̀, kí o sì ròyìn ohun tí ó kọjá àṣẹ rẹ. Yíyanjú àwọn ìwọ̀n kì í ṣe ìpinnu olùrànlọ́wọ́.","pc":"3.2"},{"type":"multi","text":"Yan GBOGBO àwọn ẹ̀yà òfin àgbà ti ẹ̀ka náà.","options":["Ṣe ìdámọ̀ kọ́kọ́","Ṣàyẹ̀wò ìtọ́ni","Palẹ̀ mọ́ láìléwu","Ṣe ìṣe nínú ipa olùrànlọ́wọ́ tí a fún ọ nìkan","Ròyìn ohunkóhun tí kò bá ye ọ","Buwọ́ lu nígbà tí iṣẹ́ bá jọ pé ó dára"],"answer":[0,1,2,3,4],"feedback":"Òfin náà: ṣe ìdámọ̀ kọ́kọ́, ṣàyẹ̀wò ìtọ́ni, palẹ̀ mọ́ láìléwu, ṣe ìṣe nínú ipa rẹ, ròyìn ohun tí kò ye ọ. Ìbuwọ́lu kì í ṣe ìṣe Ìpele 1 rara.","pc":"1.3"}]},"pcs":["1.1","1.2","1.3","3.1","3.2"],"evidence":["SPV-L1-U04-EVID-01","SPV-L1-U04-EVID-04"],"doc_ref":"S29"},{"id":"S36","n":36,"sec":"Ìparí","secN":6,"type":"video","unit":"U04","title":"Àwọn Ìyèméjì Tí Ó Wọ́pọ̀, Pẹ̀lú Ìdáhùn","lead":"Kí ìdánwò tó wá, jẹ́ kí n fi ọkàn rẹ balẹ̀","narration":"Kí ìdánwò tó wá, jẹ́ kí n dáhùn àwọn ìbéèrè akẹ́kọ̀ọ́. Kò sí ìpìlẹ̀ nípa iṣẹ́ mànàmáná? Ó dára; ẹ̀ka yìí kò ro pé o ní i, ìfẹ́ nìkan ni. Àwọn ọ̀rọ̀ náà wúwo? Wọ́n di fúyẹ́ nígbà tí o bá kà wọ́n lórí àkọlé ẹ̀rọ gidi. Ẹ̀rù àṣìṣe? Àṣìṣe nínú ààlà, tí a ròyìn ní òtítọ́, ni bí àwọn olùrànlọ́wọ́ ṣe ń di àwọn olùfi ẹ̀rọ sí ipò. Kí ni nípa ẹ̀rí? O kò ṣẹ̀dá rẹ̀: o ṣiṣẹ́, o kọ àkọsílẹ̀, olùṣàyẹ̀wò sì ń wò ọ́. Wá sí ìdánwò pẹ̀lú ìdákẹ́rọ́rọ́, ọ̀rẹ́ mi. O ti rìn gbogbo apá; ní báyìí, fi hàn ara rẹ ohun tí ó dúró ní ìrántí. O ti ṣetán.","video":"content/video/s36-mentor.mp4","pose":"pose1","pcs":[],"doc_ref":"S32"},{"id":"S37","n":37,"sec":"Ìparí","secN":6,"type":"widget","unit":"U04","title":"Ìparí Ẹ̀kọ́ — Ìrìn Àjò Ẹ̀rí Rẹ","lead":"Ọ̀nà mẹ́rin, àkọsílẹ̀ òtítọ́ kan","narration":"Kí ìbéèrè mẹ́wàá tó wá, ṣe àtúnwo ọ̀nà tí o ti rìn. Ọ̀nà ẹ̀rí mẹ́rin ń dúró de ọ ní yàrá ìdárayá: EVID-01 fún ìdámọ̀ orísun, EVID-02 fún ìlò àti ète, EVID-03 fún ẹ̀wọ̀n iye, EVID-04 fún àwọn ọ̀rọ̀. A ń gba kọ̀ọ̀kan ní ọ̀nà kan náà: olùṣàyẹ̀wò ń wò ọ́, béèrè lọ́wọ́ rẹ, pa àkọsílẹ̀ ìṣàyẹ̀wò tàbí iṣẹ́ rẹ tí a fi ọjọ́ sí mọ́. Ẹ̀kọ́ orí ẹ̀rọ mú ọ ṣetán; yàrá ìdárayá mú un di ẹ̀rí. Ju ìdáhùn tí ó tọ́ lọ, olùṣàyẹ̀wò nílò láti rí ọ kí o ṣe ìdámọ̀, palẹ̀ mọ́, ran iṣẹ́ lọ́wọ́, ṣàyẹ̀wò, ròyìn pẹ̀lú ọwọ́ àti ọ̀rọ̀ ara rẹ. Gbé àwòrán yẹn lọ sínú ìdánwò.","widget":"content/widgets/itf-conceptual.js","plateData":{"kind":"conceptual","image":"content/plates-opt/S37-evidence-journey.jpg","lead":"Wo ọ̀nà náà padà ní pẹ̀lẹ́pẹ̀lẹ́ kí àwọn ìbéèrè mẹ́wàá tó wá","points":[{"q":"Ọ̀nà ẹ̀rí mẹ́rin","a":"EVID-01 ìdámọ̀ orísun, EVID-02 ìlò àti ète ètò, EVID-03 àwòrán ẹ̀wọ̀n iṣẹ́, EVID-04 ìdárayá ọ̀rọ̀ àti àmì."},{"q":"Bí a ṣe ń gba ẹ̀rí","a":"Àkíyèsí tààrà pẹ̀lú ìbéèrè àti ìdáhùn pẹ̀lú àkọsílẹ̀ ìṣàyẹ̀wò tàbí iṣẹ́ tí a fi ọjọ́ sí. Ayẹ̀wò dájú pé ó jẹ́ òtítọ́, ó tó, ó jẹ́ ti báyìí, ó wà láìléwu, ó sì wà nínú àṣẹ Ìpele 1."},{"q":"Ju àwọn ìdáhùn tí ó tọ́ lọ","a":"Ẹ̀kọ́ orí ẹ̀rọ mú ọ ṣetán; ẹ̀rí gidi ni a ń wò ní yàrá ìdárayá lábẹ́ ojú ayẹ̀wò rẹ. Pípé ìdánwò nìkan kì í ṣe ìmọ̀."}]},"pcs":["1.1","1.2","1.3","1.4","1.5","1.6","1.7","2.1","2.2","2.3","2.4","3.1","3.2","3.3","3.4"],"evidence":["SPV-L1-U04-EVID-01","SPV-L1-U04-EVID-02","SPV-L1-U04-EVID-03","SPV-L1-U04-EVID-04"],"doc_ref":"S29-S30"},{"id":"S38","n":38,"sec":"Ìparí","secN":6,"type":"quiz","unit":"U04","title":"Ìdánwò Oníàmì Lórí Àwọn Ìṣẹ̀lẹ̀","lead":"QZ-01 · Ìbéèrè mẹ́wàá · ìdá 80 láti ṣẹ́gun","narration":"Ìbéèrè mẹ́wàá báyìí, láti gbogbo apá. Yan bí o ṣe máa yan ní ibi iṣẹ́: tẹ̀lé ìtọ́ni àìléwu, dúró nínú àṣẹ rẹ, ròyìn ohun tí kò ye ọ. Ìdá 80 láti ṣẹ́gun ìdánwò. Bí o kò bá dé ibẹ̀, àtúnkọ́ yóò ṣáájú ìgbìyànjú tuntun. Fi sùúrù ṣe é, ọ̀rẹ́ mi.","passPercent":80,"quiz":"SPV-L1-U04-QZ-01","items":[{"type":"choice","text":"Àlàyé wo ni ó ṣe àlàyé agbára isọdọtun dáadáa jù?","options":["Agbára láti àwọn orísun tí ìṣẹ̀dá ń tún fúnra rẹ̀ ṣe, bí oòrùn, afẹ́fẹ́ àti omi tí ń ṣàn","Agbára tí a pamọ́ sínú tanki epo fún ìlò lọ́la","Agbára èyíkéyìí tí ó dín owó láti ṣe","Agbára tí àwọn ilé ìpèsè ínà ńlá nìkan ń ṣe"],"answer":0,"feedback":"Agbára isọdọtun wá láti àwọn orísun tí ìṣẹ̀dá ń tún ṣe — ìmọ́lẹ̀ oòrùn, afẹ́fẹ́, omi tí ń ṣàn, ooru inú ilẹ̀ àti biomass. Àwọn epo tí ó ní òpin kò bá a mu.","pc":"1.1"},{"type":"multi","text":"Yan GBOGBO àwọn irú agbára isọdọtun tí a dárúkọ nínú NOS.","options":["Solar PV","Solar thermal","Ẹ̀rọ amúnáwá afẹ́fẹ́","Ooru inú ilẹ̀","Biomass/biogas","Ìpèsè ínà diesel"],"answer":[0,1,2,3,4],"feedback":"NOS kọ solar PV, solar thermal, ẹ̀rọ amúnáwá afẹ́fẹ́, ooru inú ilẹ̀ àti biomass/biogas. Diesel jẹ́ epo tí ó ní òpin, kì í ṣe isọdọtun.","pc":"1.3"},{"type":"classify","text":"Pín iṣẹ́ kọ̀ọ̀kan sí ìmọ̀ ẹ̀rọ tí ó ń ṣe é.","categories":["Solar PV (Pánẹ́ẹ̀lì Oòrùn)","Solar Thermal (Ooru Oòrùn)"],"items":[{"text":"Ínà òrùlé fún ilé ìwòsàn","cat":0},{"text":"Omi gbígbóná fún ilé ìgbé akẹ́kọ̀ọ́","cat":1},{"text":"Ẹ̀rọ ìgbẹ èso solar","cat":1},{"text":"Ìmọ́lẹ̀ ojú pópó solar","cat":0},{"text":"Ẹ̀rọ ìfa omi kànga tí solar ń mú ṣiṣẹ́","cat":0}],"feedback":"Àwọn iṣẹ́ ínà — ínà ilé ìwòsàn, ìmọ́lẹ̀ ojú pópó, ẹ̀rọ ìfa omi kànga — jẹ́ ti solar PV. Àwọn iṣẹ́ ooru — omi gbígbóná ilé ìgbé àti ìgbẹ èso — jẹ́ ti solar thermal. Ète ni ó pinnu ìmọ̀ ẹ̀rọ.","pc":"1.4"},{"type":"choice","text":"Àkójọpọ̀ wo ni ó fi bí a ṣe ti lo solar PV ní Nàìjíríà hàn?","options":["Ìpèsè ínà ìgberiko, òpó ìbáraẹnisọ̀rọ̀, ìfa omi àti ìmọ́lẹ̀ ojú pópó","Ínà ìlú ńlá nìkan","Ìṣiṣẹ́ àti ìtúnṣe èédú","Diesel àtìlẹ́yìn fún gbogbo ilé"],"answer":0,"feedback":"Solar PV ti ṣiṣẹ́ fún Nàìjíríà fún ọ̀pọ̀lọpọ̀ ọdún nínú ínà ìgberiko, ìbáraẹnisọ̀rọ̀, ìfa omi àti ìmọ́lẹ̀ ojú pópó — ní ọ̀pọ̀ ìgbà níbi tí ìpèsè ínà ìlú kò dé.","pc":"1.5"},{"type":"choice","text":"Èwo ni àǹfààní ọrọ̀ ajé ti àwọn ètò solar PV?","options":["Wọ́n ń dá iṣẹ́ sílẹ̀, wọ́n sì ń dín owó epo kù nígbà tí wọ́n ń fẹ̀ ìráyè sí agbára","Wọ́n nílò ìpèsè epo lójoojúmọ́","Wọ́n ń ṣiṣẹ́ nìkan níbi tí ìpèsè ínà ìlú bá lágbára","Wọ́n mú kí àwọn òṣìṣẹ́ tí a kọ́ṣẹ́ má ṣe dandan"],"answer":0,"feedback":"Solar PV ń dá iṣẹ́ sílẹ̀ káàkiri ẹ̀wọ̀n iṣẹ́, ó ń dín owó epo kù, ó sì ń fẹ̀ ìráyè sí ínà — owó dúró sínú àwùjọ.","pc":"1.6"},{"type":"choice","text":"Kí ni ipa àyíká ti solar PV nígbà tí ó bá ń ṣiṣẹ́?","options":["Kò tú èéfín, kò sì pariwo nígbà ìṣiṣẹ́","Èéfín púpọ̀ bí ẹ̀rọ amúnáwá diesel","Ariwo tí ó nílò ààbò etí","Ewu ìtú epo sílẹ̀ ní gbogbo ibùdó"],"answer":0,"feedback":"Nígbà ìṣiṣẹ́, PV kò tú èéfín, kò sì pariwo. Ìyẹn ń dáàbò bo ìlera, ohun ìní àti àyíká — ìdí kan tí solar fi ń tàn káàkiri kíákíá.","pc":"1.7"},{"type":"sequence","text":"Tẹ àwọn ìpele ẹ̀wọ̀n iṣẹ́ solar PV sí ìtò bí iṣẹ́ ṣe ń ṣàn.","items":["Ìfi sí ipò","Ìpèsè ẹ̀yà ara","Ìṣiṣẹ́ àti ìtọ́jú","Títà àti pínkiri","Àṣèrò ètò"],"answer":[1,3,4,0,2],"feedback":"A pèsè àwọn ẹ̀yà ara, a tà wọ́n, a pín wọn kiri, a ṣèrò wọn sínú ètò, a fi wọ́n sí ipò, lẹ́yìn náà a ṣe ìṣiṣẹ́ àti ìtọ́jú wọn. Ìpele kọ̀ọ̀kan ń fi iṣẹ́ tí a jẹ́rìí lé èyí tí ó tẹ̀lé e lọ́wọ́.","pc":"2.1","critical":true},{"type":"choice","text":"Kí ni ìdí tí ọjọ́ iwájú iṣẹ́ nínú ilé-iṣẹ́ solar Nàìjíríà fi lágbára?","options":["Ìbéèrè off-grid àti ínà àtìlẹ́yìn tí ń dàgbà ń mú ẹ̀wọ̀n iṣẹ́ fẹ̀ sí i","Solar ti rọ́pò gbogbo orísun agbára mìíràn","Ìpèsè ínà ìlú ti dé gbogbo abúlé báyìí","Ìrànlọ́wọ́ owó epo mú kí solar má ṣe dandan"],"answer":0,"feedback":"Ìbéèrè off-grid àti ínà àtìlẹ́yìn Nàìjíríà ń dàgbà sí i, nítorí náà ẹ̀wọ̀n náà ń fi àwọn ipa kún un — láti ilé ìtọ́jú dé ìfi sí ipò dé ìtọ́jú.","pc":"2.3"},{"type":"hotspot","text":"Ayẹ̀wò béèrè fọ́ltèèjì ìṣí-sílẹ̀ ti pánẹ́ẹ̀lì. Tẹ pápá tí ó tọ́ lórí àkọlé ẹ̀rọ.","image":"content/plates-opt/S38-quiz-hotspot.jpg","hotspots":[{"x":22,"y":26,"r":9,"correct":true,"label":"Voc 49.5 V — fọ́ltèèjì ìṣí-sílẹ̀"},{"x":22,"y":52,"r":9,"correct":false,"label":"Isc 13.9 A — ìṣàn ínà ìso-kúkúrú"},{"x":72,"y":26,"r":9,"correct":false,"label":"Pmax 550 W — agbára tí ó pọ̀ jù"},{"x":72,"y":52,"r":9,"correct":false,"label":"MPPT 60 A — ìwọ̀n olùṣàkóso"}],"feedback":"Voc jẹ́ fọ́ltèèjì ìṣí-sílẹ̀ — fọ́ltèèjì pánẹ́ẹ̀lì nígbà tí kò sí ẹrù tí a so mọ́ ọn. Isc jẹ́ ìṣàn ínà, Pmax jẹ́ agbára, MPPT sì jẹ́ ọ̀nà ìtọpa olùṣàkóso. Ka gẹ́lẹ́, kì í ṣe ní àbájọ.","pc":"3.2","critical":true},{"type":"choice","text":"Lórí àwòrán waya, a fi ìwọ̀n tí o kò mọ̀ sí okùn kan. Kí ni ìdí tí ìmọ̀ ọ̀rọ̀ fi ṣe pàtàkì níbí, kí ni ìwọ yóò sì ṣe?","options":["Àwọn ìwọ̀n àwòrán wà ní àwọn ọ̀rọ̀ PV, nítorí náà kíkà ọ̀kan lọ́nà tí kò tọ́ yóò ṣe ìwọ̀n ètò náà lọ́nà tí kò tọ́ — dúró, kí o sì béèrè lọ́wọ́ alábòójútó láti jẹ́rìí ọ̀rọ̀ náà","Àwọn ọ̀rọ̀ jẹ́ ọ̀ṣọ́; ṣe àbájọ ìwọ̀n tí ó súnmọ́ ọn tí o mọ̀","Ṣe àdàkọ ìwọ̀n náà láti àwòrán mìíràn láìṣàyẹ̀wò","Kọ̀ àkọlé náà sílẹ̀, kí o sì tẹ̀síwájú; àwòrán jẹ́ ìmọ̀ràn nìkan"],"answer":0,"feedback":"Àwọn àwòrán waya ń sọ̀rọ̀ ní àwọn ọ̀rọ̀ PV — bí o bá ka Voc tàbí Isc lọ́nà tí kò tọ́, ìwọ yóò ṣe ìwọ̀n ààbò àti okùn lọ́nà tí kò tọ́. Ọ̀rọ̀ tí kò ye koro jẹ́ àkókò dúró-kí-o-sì-ròyìn, kì í ṣe àbájọ rara.","pc":"3.4","critical":true}],"pcs":["1.1","1.2","1.3","1.4","1.5","1.6","1.7","2.1","2.2","2.3","2.4","3.1","3.2","3.3","3.4"],"evidence":["Àkọsílẹ̀ ìdánwò"],"doc_ref":"S31"},{"id":"S39","n":39,"sec":"Ìparí","secN":6,"type":"widget","unit":"U04","title":"Ibùdó Ọgbọ́n — Tún Wò, Kí O Sì Padà Wá","lead":"Ilẹ̀kùn márùn-ún padà sínú ẹ̀ka náà","narration":"Bí ìdánwò bá fi àlàfo hàn, má ṣe rẹ̀wẹ̀sì. Àlàfo tí a rí báyìí ni a ti pa kí ayẹ̀wò tó wò ọ́. Ibùdó yìí ṣí ilẹ̀kùn márùn-ún, ọ̀kan fún apá kọ̀ọ̀kan. Ilẹ̀kùn kọ̀ọ̀kan kọ ìmọ̀ pàtó láti tún wò, kì í ṣe gbogbo ìkẹ́kọ̀ọ́, ọgbọ́n tí ó yọ nìkan. Rìn padà ní ilẹ̀kùn náà, ṣe apá náà lẹ́ẹ̀kan sí i, padà wá láti tún gbìyànjú. Àtúnkọ́ kí o tó tún gbìyànjú ni òfin náà; oore ni, kì í ṣe ìjìyà. Èmi náà ti lo àwọn ilẹ̀kùn wọ̀nyí ní ọ̀pọ̀ ìgbà nínú ọdún 25. Olùkọ́ tí ó ń kọ́ ẹ̀kọ́ nígbà gbogbo ni a lè gbẹ́kẹ̀lé.","widget":"content/widgets/itf-remediation.js","plateData":{"kind":"remediation","doors":[{"label":"Apá 1 — Agbára Isọdọtun àti Àwọn Orísun Oòrùn","concepts":["Ṣe àlàyé agbára isọdọtun: àwọn orísun tí ìṣẹ̀dá ń tún fúnra rẹ̀ ṣe","Kọ àwọn ìlò: ìpèsè ínà, ìgbóná àti ìtutù, ìrìnnà","Ṣe ìdámọ̀ àwọn irú: solar PV, solar thermal, afẹ́fẹ́, ooru inú ilẹ̀, biomass/biogas"]},{"label":"Apá 2 — Àwọn Ìlò àti Ète Ètò","concepts":["Solar PV yí ìmọ́lẹ̀ padà sí ínà; solar thermal gba ooru","Solar PV ní Nàìjíríà: ínà ìgberiko, ìbáraẹnisọ̀rọ̀, ìfa omi, ìmọ́lẹ̀ ojú pópó","Ipa lórí ọrọ̀ ajé àti àyíká: iṣẹ́, ìpamọ́ owó epo, kò sí èéfín nígbà ìṣiṣẹ́"]},{"label":"Apá 3 — Ẹ̀wọ̀n Iṣẹ́","concepts":["Ẹ̀wọ̀n náà: ìpèsè, pínkiri, àṣèrò, ìfi sí ipò, ìtọ́jú","Àwọn ipa àti ààlà àṣẹ wọn ní ìsopọ̀ kọ̀ọ̀kan","Ọjọ́ iwájú àti àǹfààní ọrọ̀ ajé ti ilé-iṣẹ́ solar Nàìjíríà tí ń dàgbà"]},{"label":"Apá 4 — Àwọn Ọ̀rọ̀ Ìpìlẹ̀ Solar PV","concepts":["kW agbára ìṣiṣẹ́, kWh agbára, kVA agbára ìṣiṣẹ́ àpapọ̀","Voc fọ́ltèèjì ìṣí-sílẹ̀, Isc ìṣàn ínà ìso-kúkúrú, MPPT ìtọpa","Ka àwọn ọ̀rọ̀ nínú ìwé olùṣe ẹ̀rọ àti àwòrán waya — gẹ́lẹ́, kì í ṣe ní àbájọ"]},{"label":"Apá 5 — Ìṣọ̀kan àti Ìfi Iṣẹ́ Lé Lọ́wọ́","concepts":["Òfin àgbà ti ẹ̀ka: ìdámọ̀, ìṣàyẹ̀wò, ìpalẹ̀mọ́, ìṣe nínú ipa, ìròyìn","Ìfi-lé-lọ́wọ́ jẹ́ òtítọ́, kíkún, tí a fi ọjọ́ sí","Ẹ̀rí gbọdọ̀ ṣe é jẹ́rìí: ọjọ́, ìsopọ̀ PC, àkọsílẹ̀ òtítọ́"]}]},"pcs":["1.1","1.2","1.3","1.4","1.5","1.6","1.7","2.1","2.2","2.3","2.4","3.1","3.2","3.3","3.4"],"doc_ref":"S31"},{"id":"S40","n":40,"sec":"Ìparí","secN":6,"type":"widget","unit":"U04","title":"Ìtọ́ni Ṣáájú Yàrá Ìdárayá","lead":"Dé ṣetán, dé láìléwu","narration":"Ọjọ́ yàrá ìdárayá ń bọ̀; gbọ́ ìtọ́ni náà. Ìṣe mẹ́rin tí a ń ṣàkóso wà, ìṣẹ́jú 45 kọ̀ọ̀kan, fún ọ̀nà ẹ̀rí mẹ́rin. Dé pẹ̀lú PPE tí ó tọ́, káàdì iṣẹ́ tí o ti kà, ìwé ẹ̀rí. Jẹ́rìí ìṣàyẹ̀wò ìṣetán márùn-ún kí ìṣe tó bẹ̀rẹ̀: ìtọ́ni ye koro, ibùdó yà sọ́tọ̀, PPE tọ́, ohun èlò bá a mu, ìwé ṣetán. Nínú yàrá ìdárayá, ààlà dúró: kò sí ìso waya tí ínà wà nínú rẹ̀, kò sí ìwádìí ìdákan, kò sí ìbuwọ́lu. Sọ̀rọ̀ bí ohunkóhun kò bá ye ọ. Dé ní kutukutu, pẹ̀lú ìpalẹ̀mọ́, ṣetán láti gbọ́. Ìyẹn ni bí o ṣe ń sọ ìkẹ́kọ̀ọ́ di ìmọ̀ tí olùṣàyẹ̀wò lè buwọ́ lu.","widget":"content/widgets/itf-conceptual.js","plateData":{"kind":"conceptual","image":"content/plates-opt/S40-pre-workshop-brief.jpg","lead":"Ìṣe Ìdárayá mẹ́rin tí a ń ṣàkóso ń dúró de ọ","points":[{"q":"Àwọn ìṣe mẹ́rin","a":"PA01 ìdámọ̀ orísun, PA02 ìlò àti ète, PA03 àwòrán ẹ̀wọ̀n iṣẹ́, PA04 ọ̀rọ̀ àti àmì. Ìṣẹ́jú 45 kọ̀ọ̀kan, lábẹ́ ìṣàkóso tààrà."},{"q":"Ààlà náà dúró fún gbogbo ọjọ́","a":"Kò sí ìso waya tí ínà wà nínú rẹ̀, kò sí ìwádìí ìdákan, kò sí yíya ìpèsè ínà tí ó wà ní ìṣiṣẹ́ sọ́tọ̀, kò sí ìbuwọ́lu. Gbogbo ìṣe wà nínú ipa olùrànlọ́wọ́ Ìpele 1."},{"q":"Dé ṣetán","a":"PPE tọ́, káàdì iṣẹ́ tí o ti kà, ìwé ẹ̀rí ṣetán. Ṣe àwọn ìṣàyẹ̀wò ìṣetán márùn-ún kí o tó bẹ̀rẹ̀. Sọ̀rọ̀ nígbà tí kò bá ye ọ — ìbéèrè kutukutu dín owó; àṣìṣe ìgbẹ̀yìn kò dín owó."}]},"pcs":["1.1","1.2","1.3","1.4","1.5","1.6","1.7","2.1","2.2","2.3","2.4","3.1","3.2","3.3","3.4"],"doc_ref":"S30"},{"id":"S41","n":41,"sec":"Ìparí","secN":6,"type":"resources","unit":"U04","title":"Àwọn Ohun Èlò Láti Gbé Lọ Pẹ̀lú Rẹ","lead":"Àwọn ìwé, káàdì iṣẹ́ àti ìwé ẹ̀rí","narration":"Mú àwọn wọ̀nyí lọ pẹ̀lú rẹ. Ìwé ìkọ́ṣẹ́ ẹ̀ka náà ní gbogbo ẹ̀kọ́ inú rẹ̀. Ìwé yàrá ìdárayá rìn ìṣe mẹ́rin náà ní ìgbésẹ̀ kọ̀ọ̀kan. Ìwé olùkọ́ ṣe àtìlẹ́yìn fún olùkọ́ rẹ. Àti ìwé iṣẹ́ mẹ́ta: àwòṣe káàdì iṣẹ́, àwòṣe ìwé ẹ̀rí iṣẹ́, àti ìwé kúkúrú àwọn ọ̀rọ̀ PV fún àpótí ohun èlò rẹ. Gbà wọ́n sílẹ̀, tẹ̀ wọ́n jáde, lò wọ́n. Olùrànlọ́wọ́ tí ó ṣetán ń gbé ìwé tí ó tọ́ bí ó ṣe ń gbé ohun èlò tí ó tọ́. Ohun gbogbo tí o nílò fún ọjọ́ yàrá ìdárayá wà nínú àkójọ yìí. Pa wọ́n mọ́ nítòsí, ọ̀rẹ́ mi, kí o sì pa wọ́n mọ́ ní òtítọ́.","resources":[{"name":"Ìwé Ìkọ́ṣẹ́ Ẹ̀ka","desc":"Gbogbo ẹ̀kọ́ ẹ̀ka — agbára isọdọtun, àwọn ìlò, àwọn iṣẹ́ àti àwọn ọ̀rọ̀ PV","file":"manuals/unit-training-manual.pdf"},{"name":"Ìwé Yàrá Ìdárayá","desc":"Ìtọ́sọ́nà ìgbésẹ̀-kọ̀ọ̀kan sí ìṣe ìdárayá mẹ́rin tí a ń ṣàkóso (PA01–PA04)","file":"manuals/workshop-manual.pdf"},{"name":"Ìwé Olùkọ́","desc":"Àkọsílẹ̀ ìfihàn, àkíyèsí, ààbò àti ìjẹ́rìí ẹ̀rí fún àwọn olùkọ́","file":"manuals/facilitator-guide.pdf"},{"name":"Àwòṣe Káàdì Iṣẹ́","desc":"Àwòṣe ìtọ́ni tí a fọwọ́ sí tí a ń lò nínú gbogbo ìṣe mẹ́rin","file":"resources/job-card-template.pdf"},{"name":"Àwòṣe Ìwé Ẹ̀rí","desc":"Àkọsílẹ̀ àkíyèsí àti iṣẹ́ tí a fi ọjọ́ sí, tí ó sopọ̀ mọ́ PC, fún EVID-01 dé EVID-04","file":"resources/evidence-sheet-template.pdf"},{"name":"Ìwé Kúkúrú Àwọn Ọ̀rọ̀ PV","desc":"kVA, kW, kWh, MPPT, Voc, Isc àti àwọn ìmọ̀ ẹ̀rọ pánẹ́ẹ̀lì — ìtọ́kasí àpótí ohun èlò","file":"resources/pv-terms-quick-sheet.pdf"}],"pcs":["3.1","3.2","3.3","3.4"],"doc_ref":"S30"},{"id":"S42","n":42,"sec":"Ìparí","secN":6,"type":"video","unit":"U04","title":"Ọ̀rọ̀ Ìparí Láti Ọ̀dọ̀ Olùkọ́ Rẹ","lead":"Ó dàbọ̀, ṣiṣẹ́ láìléwu","narration":"A ti dé òpin ẹ̀ka yìí, ṣùgbọ́n kì í ṣe òpin ọ̀nà rẹ. O lè dárúkọ orísun báyìí, fi ète bá a mu, ka àkọlé ẹ̀rọ, kí o fi iṣẹ́ lé lọ́wọ́ ní òtítọ́. Gbé ààlà náà lọ pẹ̀lú rẹ bí ohun èlò. Solar tí ó dára ń dáàbò bo ìlera, ohun ìní àti ìgbẹ́kẹ̀lé — ó sì ń kọ́ Nàìjíríà nígbà náà. Parí ẹ̀rí rẹ ní òtítọ́ ní yàrá ìdárayá, ran iṣẹ́ tí o ní àṣẹ láti ran lọ́wọ́, má ṣe dúró béèrè ìbéèrè. Èmi ni Kayode Alakija. Ó jẹ́ ọlá fún mi láti rìn apá yìí pẹ̀lú rẹ. Ó dàbọ̀, ọ̀rẹ́ mi. Ṣiṣẹ́ láìléwu.","video":"content/video/s42-mentor.mp4","pose":"pose2","pcs":[],"doc_ref":"S32"}];
+</script>
+<script>
+/* ITF-SUPA U04 training-bay player · single-script chassis · ES5 · no autoplay anywhere */
+(function(){
+'use strict';
+var stage=document.getElementById('stage');
+var player=document.getElementById('player');
+var btnPrev=document.getElementById('btnPrev');
+var btnNext=document.getElementById('btnNext');
+var btnPlay=document.getElementById('btnPlay');
+var playIcon=document.getElementById('playIcon');
+var playLabel=document.getElementById('playLabel');
+var btnTranscript=document.getElementById('btnTranscript');
+var progFill=document.getElementById('progFill');
+var pctText=document.getElementById('pctText');
+var screenStatus=document.getElementById('screenStatus');
+var secChips=document.getElementById('secChips');
+var transcriptOverlay=document.getElementById('transcriptOverlay');
+var transcriptBody=document.getElementById('transcriptBody');
+var transcriptTitle=document.getElementById('transcriptTitle');
+var transcriptClose=document.getElementById('transcriptClose');
+
+var cur=0;
+var visited={};
+var audioEl=null,audioPlaying=false,audioReady=false,audioProbeTimer=null;
+var PLAYER_LOCALE='yo-NG';
+var widgetScript=null,widgetPollInterval=null,widgetTimeout=null,widgetGen=0;
+var quizState=null;
+
+var SECTION_LABELS=['1 · Agbára Isọdọtun','2 · Àwọn Ìlò','3 · Iṣẹ́','4 · Àwọn Ọ̀rọ̀','5 · Ìfi-Lé-Lọ́wọ́'];
+var SECTION_STARTS={1:5,2:11,3:17,4:23,5:29};
+var SECTION_SHORT=['Agbára Isọdọtun','Àwọn Ìlò','Ẹ̀wọ̀n Iye Iṣẹ́','Àwọn Ọ̀rọ̀ PV','Ìṣọ̀kan àti Ìfi-Lé-Lọ́wọ́'];
+window.ITF_SCREEN_COUNT=SCREENS.length;
+window.ITF_SECTION_STARTS=SECTION_STARTS;
+window.ITF_LAST_QUIZ=null;
+
+function esc(s){if(s===null||s===undefined)return'';var d=document.createElement('div');d.textContent=String(s);return d.innerHTML;}
+
+/* ── scale-to-fit letterbox ── */
+function fitPlayer(){
+  var sc=Math.min(window.innerWidth/1280,window.innerHeight/720);
+  player.style.transform='scale('+sc+')';
+}
+window.addEventListener('resize',fitPlayer);
+fitPlayer();
+
+/* ── àwọn àmì apá ── */
+(function(){
+  for(var i=0;i<5;i++){
+    (function(idx){
+      var b=document.createElement('button');
+      b.className='chipsec';b.type='button';
+      b.textContent=SECTION_LABELS[idx];
+      b.setAttribute('aria-label','Ṣí àtòjọ fún apá '+(idx+1));
+      b.setAttribute('aria-controls','outlinePanel');
+      b.setAttribute('aria-expanded','false');
+      b.addEventListener('click',function(){toggleOutline(idx+1,b);});
+      secChips.appendChild(b);
+    })(i);
+  }
+})();
+
+/* ── àtòjọ apá ── */
+var outlinePanel=document.getElementById('outlinePanel');
+var olList=document.getElementById('olList');
+var olTitle=document.getElementById('olTitle');
+var olCount=document.getElementById('olCount');
+var olVisited=document.getElementById('olVisited');
+var olCaret=document.getElementById('olCaret');
+var olClose=document.getElementById('olClose');
+var outlineSec=0;
+var OL_TAGS={video:['Fídíò Olùkọ́','video'],quiz:['Ìdánwò Oníàmì','quiz'],resources:['Àwọn Ohun Èlò',''],title:['Àkọlé','']};
+var OL_WIDGET_TAGS={'ITF-LO':['Àbájáde',''],'ITF-CONCEPTUAL':['Òye',''],'ITF-PROCEDURAL':['Ìlànà',''],
+  'ITF-CASE':['Ìṣẹ̀lẹ̀',''],'ITF-CLASSIFY':['Ìyàsọ́tọ̀ àti ìbáramu',''],'ITF-SEQUENCE':['Ìtò-lẹ́sẹẹsẹ',''],
+  'ITF-HOTSPOT':['Ìṣàyẹ̀wò ojú',''],'ITF-CK':['Ìṣàyẹ̀wò ìmọ̀','quiz'],'ITF-REMEDIATION':['Ibùdó ọgbọ́n','quiz'],
+  'ITF-DEMO':['Ibùdó ìfihàn','demo']};
+function olTag(s){
+  if(OL_TAGS[s.type])return OL_TAGS[s.type];
+  var w=String(s.widget||'').split('/').pop().replace('.js','').toUpperCase();
+  if(OL_WIDGET_TAGS[w])return OL_WIDGET_TAGS[w];
+  return ['Ìṣe',''];
+}
+function sectionScreens(sec){
+  var out=[];
+  for(var i=0;i<SCREENS.length;i++)if(SCREENS[i].secN===sec)out.push(i);
+  return out;
+}
+function buildOutline(sec){
+  var idxs=sectionScreens(sec);
+  olTitle.textContent=SECTION_SHORT[sec-1];
+  olCount.textContent=idxs.length+' ibòjú · '+SCREENS[idxs[0]].id+'–'+SCREENS[idxs[idxs.length-1]].id;
+  olList.innerHTML='';
+  var seen=0;
+  idxs.forEach(function(gi,k){
+    var s=SCREENS[gi];
+    var b=document.createElement('button');
+    b.type='button';b.className='ol-item'+(gi===cur?' now':'');
+    b.setAttribute('data-gi',String(gi));
+    if(gi===cur)b.setAttribute('aria-current','true');
+    var tag=olTag(s);
+    var isV=!!visited[s.id];if(isV)seen++;
+    b.innerHTML='<span class="ol-n">'+esc(s.id.replace('S',''))+'</span>'+
+      '<span class="ol-t">'+esc(s.title)+'</span>'+
+      '<span class="ol-tag'+(tag[1]?' '+tag[1]:'')+'">'+esc(tag[0])+'</span>'+
+      (gi===cur?'<span class="ol-now">Báyìí</span>':'<span class="ol-v">'+(isV?'✓':'')+'</span>');
+    b.style.animationDelay=Math.min(k*26,240)+'ms';
+    b.addEventListener('click',function(){goTo(gi);});
+    olList.appendChild(b);
+  });
+  olVisited.textContent=seen+' nínú '+idxs.length+' tí a bẹ̀wò';
+}
+function openOutline(sec,chip){
+  outlineSec=sec;
+  buildOutline(sec);
+  var chips=secChips.querySelectorAll('.chipsec');
+  for(var i=0;i<chips.length;i++){
+    chips[i].classList.remove('peek');
+    chips[i].setAttribute('aria-expanded',i===sec-1?'true':'false');
+  }
+  chip.classList.add('peek');
+  outlinePanel.classList.add('open');
+  outlinePanel.setAttribute('aria-hidden','false');
+  var pr=outlinePanel.getBoundingClientRect(),cr=chip.getBoundingClientRect();
+  var sc=pr.width/outlinePanel.offsetWidth||1;
+  var x=(cr.left+cr.width/2-pr.left)/sc;
+  olCaret.style.left=Math.max(26,Math.min(outlinePanel.offsetWidth-26,x))+'px';
+  var nowEl=olList.querySelector('.ol-item.now');
+  if(nowEl)olList.scrollTop=Math.max(0,nowEl.offsetTop-olList.offsetTop-64);
+  var first=olList.querySelector('.ol-item');
+  if(first)first.focus();
+}
+function foldOutline(){
+  if(!outlineSec)return;
+  var sec=outlineSec;
+  outlineSec=0;
+  var chips=secChips.querySelectorAll('.chipsec');
+  for(var i=0;i<chips.length;i++){chips[i].classList.remove('peek');chips[i].setAttribute('aria-expanded','false');}
+  if(outlinePanel.contains(document.activeElement))chips[sec-1].focus();
+  outlinePanel.classList.remove('open');
+  outlinePanel.setAttribute('aria-hidden','true');
+}
+function toggleOutline(sec,chip){
+  if(outlineSec===sec)foldOutline();else openOutline(sec,chip);
+}
+olClose.addEventListener('click',foldOutline);
+document.addEventListener('click',function(e){
+  if(!outlineSec)return;
+  var t=e.target;
+  while(t&&t!==document.body){
+    if(t.id==='outlinePanel')return;
+    if(t.className&&String(t.className).indexOf('chipsec')>=0)return;
+    t=t.parentNode;
+  }
+  foldOutline();
+});
+
+/* ── progress strip ── */
+function updateStrip(){
+  var s=SCREENS[cur];
+  var pct=Math.round(((cur+1)/SCREENS.length)*100);
+  progFill.style.width=pct+'%';
+  pctText.textContent=pct+'%';
+  screenStatus.textContent=s.id+' · '+(cur+1)+' / '+SCREENS.length+' · '+s.sec;
+  btnPrev.disabled=(cur===0);
+  btnNext.disabled=(cur===SCREENS.length-1);
+  var chips=secChips.querySelectorAll('.chipsec');
+  for(var i=0;i<chips.length;i++){
+    var on=(s.secN===i+1);
+    chips[i].className='chipsec'+(on?' on':'')+(outlineSec===i+1?' peek':'');
+    if(on)chips[i].setAttribute('aria-current','true');else chips[i].removeAttribute('aria-current');
+  }
+}
+
+/* ── ìtọ́ni ohùn (tẹ̀ Gbọ́/Dúró · akẹ́kọ̀ọ́ tẹ Gbọ́ · kì í ṣe fúnra rẹ̀) ── */
+function getAudioPath(s){return 'content/audio-mp3/'+s.id+'.mp3';}
+function stopAudio(){
+  if(audioProbeTimer){clearTimeout(audioProbeTimer);audioProbeTimer=null;}
+  if(audioEl){try{audioEl.pause();}catch(e){}audioEl.removeAttribute('src');audioEl=null;}
+  audioPlaying=false;audioReady=false;updatePlayIcon();
+}
+function updatePlayIcon(){
+  if(audioPlaying){
+    playIcon.innerHTML='<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+    playLabel.textContent='Dúró';
+    btnPlay.setAttribute('aria-label','Dáwọ́ ìtọ́ni dúró');
+  }else{
+    playIcon.innerHTML='<polygon points="6,3 20,12 6,21"/>';
+    playLabel.textContent='Gbọ́';
+    btnPlay.setAttribute('aria-label','Gbọ́ ìtọ́ni');
+  }
+}
+function probeAudio(s){
+  audioReady=false;
+  btnPlay.disabled=true;
+  btnPlay.title='Ń ṣàyẹ̀wò ohùn ìtọ́ni…';
+  var a=new Audio();
+  a.preload='metadata';
+  audioEl=a;
+  a.addEventListener('loadeddata',function(){
+    if(audioEl!==a)return;
+    audioReady=true;btnPlay.disabled=false;btnPlay.title='Gbọ́ ìtọ́ni';
+    if(audioProbeTimer){clearTimeout(audioProbeTimer);audioProbeTimer=null;}
+  });
+  a.addEventListener('error',function(){
+    if(audioEl!==a)return;
+    audioReady=false;btnPlay.disabled=true;
+    btnPlay.title='Ohùn ìtọ́ni yóò dé pẹ̀lú àkójọ media — lo Àkọsílẹ̀ Ọ̀rọ̀ láti kà á';
+    if(audioProbeTimer){clearTimeout(audioProbeTimer);audioProbeTimer=null;}
+  });
+  a.addEventListener('ended',function(){if(audioEl===a){audioPlaying=false;updatePlayIcon();}});
+  a.src=getAudioPath(s);
+  /* àyẹ̀wò media file:// lè dúró ní ìdákẹ́jẹ́ — padà sí ìtọ́nisọ́nà ohùn tí kò sí */
+  audioProbeTimer=setTimeout(function(){
+    audioProbeTimer=null;
+    if(audioEl!==a||audioReady)return;
+    btnPlay.disabled=true;
+    btnPlay.title='Ohùn ìtọ́ni yóò dé pẹ̀lú àkójọ media — lo Àkọsílẹ̀ Ọ̀rọ̀ láti kà á';
+  },2500);
+}
+function toggleAudio(){
+  var s=SCREENS[cur];
+  if(!s.narration||(s.type==='video'&&PLAYER_LOCALE==='en-NG')||!audioReady||!audioEl)return;
+  if(audioPlaying){audioEl.pause();audioPlaying=false;}
+  else{
+    var p=audioEl.play();
+    if(p&&p.catch)p.catch(function(){audioPlaying=false;updatePlayIcon();});
+    audioPlaying=true;
+  }
+  updatePlayIcon();
+}
+btnPlay.addEventListener('click',toggleAudio);
+
+/* ── àkọsílẹ̀ ọ̀rọ̀ gbogboògbò ── */
+function openTranscript(){
+  var s=SCREENS[cur];
+  transcriptTitle.textContent='Àkọsílẹ̀ Ọ̀rọ̀ — '+s.id+' · '+s.title;
+  transcriptBody.textContent=s.narration||'Kò sí ìtọ́ni fún ibòjú yìí.';
+  transcriptOverlay.classList.add('open');
+  transcriptClose.focus();
+}
+function closeTranscript(){transcriptOverlay.classList.remove('open');}
+btnTranscript.addEventListener('click',openTranscript);
+transcriptClose.addEventListener('click',closeTranscript);
+transcriptOverlay.addEventListener('click',function(e){if(e.target===transcriptOverlay)closeTranscript();});
+
+/* ── cleanup ── */
+function cleanupScreen(){
+  stopAudio();
+  if(widgetScript&&widgetScript.parentNode){widgetScript.parentNode.removeChild(widgetScript);widgetScript=null;}
+  if(widgetTimeout){clearTimeout(widgetTimeout);widgetTimeout=null;}
+  if(widgetPollInterval){clearInterval(widgetPollInterval);widgetPollInterval=null;}
+  if(window.SAGACIA_WIDGET){try{delete window.SAGACIA_WIDGET;}catch(e){window.SAGACIA_WIDGET=undefined;}}
+  var vids=stage.querySelectorAll('video');
+  /* dáwọ́ dúró + yíyọ kúrò nìkan — má ṣe pe load() níbí: lórí file:// load() tí kò ní src
+     lè da aṣèrèndà dúró. A ń yọ àwọn ẹ́límẹ́ǹtì kúrò nínú DOM lẹ́yìn 400ms. */
+  for(var i=0;i<vids.length;i++){try{vids[i].pause();vids[i].removeAttribute('src');}catch(e){}}
+}
+
+/* ── navigation ── */
+function goTo(idx){
+  if(idx<0||idx>=SCREENS.length)return;
+  cleanupScreen();
+  closeTranscript();
+  foldOutline();
+  cur=idx;
+  visited[SCREENS[cur].id]=true;
+  renderScreen();
+  updateStrip();
+}
+window.goTo=goTo;
+btnPrev.addEventListener('click',function(){goTo(cur-1);});
+btnNext.addEventListener('click',function(){goTo(cur+1);});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){if(outlineSec){foldOutline();return;}closeTranscript();return;}
+  var tag=(e.target&&e.target.tagName||'').toLowerCase();
+  if(tag==='input'||tag==='textarea')return;
+  if(e.key==='ArrowRight'){goTo(cur+1);}
+  else if(e.key==='ArrowLeft'){goTo(cur-1);}
+});
+
+/* ── render dispatch ── */
+function renderScreen(){
+  var s=SCREENS[cur];
+  var old=stage.querySelectorAll('.screen-container');
+  for(var i=0;i<old.length;i++){
+    (function(el){el.classList.remove('active');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},400);})(old[i]);
+  }
+  var c=document.createElement('div');
+  c.className='screen-container';
+  stage.appendChild(c);
+
+  var narrated=((s.type!=='video'||(PLAYER_LOCALE!=='en-NG'&&s.id!=='S02'))&&!!s.narration);
+  btnPlay.style.display=narrated?'flex':'none';
+  btnTranscript.style.display=narrated?'flex':'none';
+  if(narrated)probeAudio(s);else{btnPlay.disabled=false;btnPlay.title='Gbọ́ ìtọ́ni';}
+
+  switch(s.type){
+    case 'title':renderTitle(c,s);break;
+    case 'video':renderVideo(c,s);break;
+    case 'widget':renderWidget(c,s);break;
+    case 'quiz':renderQuiz(c,s);break;
+    case 'resources':renderResources(c,s);break;
+    default:renderTitle(c,s);
+  }
+  requestAnimationFrame(function(){requestAnimationFrame(function(){c.classList.add('active');});});
+  setTimeout(function(){c.classList.add('active');},80);
+}
+
+/* ── TITLE ── */
+function renderTitle(c,s){
+  var html='<div class="title-screen">';
+  html+='<img class="title-bg" src="'+esc(s.plate||'')+'" alt="" onerror="this.style.display=\'none\'">';
+  html+='<div class="title-scrim"></div>';
+  html+='<div class="title-inner">';
+  html+='<div class="title-lockup"><img src="brand/itf-logo.png" alt="Industrial Training Fund"><span class="rule"></span><img src="brand/supa-logo.png" alt="SUPA Skill-Up Artisans"></div>';
+  html+='<div class="title-eyebrow"><span class="tr"></span><span>Unit 04 · PWR/SPV/004/L1</span><span class="tr"></span></div>';
+  html+='<h1 class="title-heading">'+esc(s.title)+'</h1>';
+  html+='<p class="title-lead">'+esc(s.lead)+'</p>';
+  html+='<div class="title-meta"><span>Ìfi Solar PV Sí Ipò</span><span>Ìpele 1 NSQ</span><span>Ibòjú 42 · Apá 5</span><span>ITF-SUPA Skill-Up Artisans</span></div>';
+  html+='<button class="title-cta" id="startBtn" type="button">Bẹ̀rẹ̀ Ẹ̀ka 04<svg viewBox="0 0 24 24"><line x1="4" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg></button>';
+  html+='</div></div>';
+  c.innerHTML=html;
+  c.querySelector('#startBtn').addEventListener('click',function(){goTo(1);});
+}
+
+/* ── FÍDÍÒ (kò sí ìtà-fúnra-rẹ̀ · àwòrán ìdúró · pátákó ẹlẹ́gẹ́ fún media tí kò sí) ── */
+function renderVideo(c,s){
+  if(PLAYER_LOCALE!=='en-NG'&&s.id!=='S02'){renderMentorPose(c,s);return;}
+  var html='<div class="video-screen"><div class="video-area">';
+  html+='<video id="mainVideo" playsinline controls preload="metadata">';
+  html+='<source src="'+esc(s.video)+'" type="video/mp4">';
+  if(s.captions){html+='<track kind="captions" src="'+esc(s.captions)+'" srclang="en" label="Àkọlé ọ̀rọ̀ Yorùbá" default>';}
+  html+='Ẹ̀rọ aṣàwákiri rẹ kò ṣe àtìlẹ́yìn fún títà fídíò.</video>';
+  html+='<div class="video-poster" id="videoPoster">';
+  html+='<div class="vmarks"><img src="brand/itf-logo.png" alt="ITF"><span class="rule"></span><img src="brand/supa-logo.png" alt="SUPA"></div>';
+  html+='<div class="vtitle">'+esc(s.title)+'</div>';
+  html+='<div class="vlead">'+esc(s.lead)+'</div>';
+  html+='<button class="video-play-circle" id="videoPlayBtn" type="button" aria-label="Ṣí fídíò olùkọ́"><svg viewBox="0 0 24 24"><polygon points="6,3 20,12 6,21"/></svg></button>';
+  html+='<div class="vhint">Tẹ láti ṣí i · àkọlé ọ̀rọ̀ wà ní síṣí</div>';
+  html+='</div></div>';
+  html+='<div class="video-info-bar"><div class="vt">'+esc(s.title)+'</div><div class="vl">'+esc(s.lead)+'</div></div></div>';
+  c.innerHTML=html;
+
+  var area=c.querySelector('.video-area');
+  var vid=c.querySelector('#mainVideo');
+  var poster=c.querySelector('#videoPoster');
+  var playBtn=c.querySelector('#videoPlayBtn');
+  var track=vid.querySelector('track');
+  if(track)track.addEventListener('error',function(){if(track.parentNode)track.parentNode.removeChild(track);});
+
+  function showMissing(){
+    var m=document.createElement('div');
+    m.className='video-missing';
+    m.innerHTML='<div class="vmarks"><img src="brand/itf-logo.png" alt="ITF"><span class="rule"></span><img src="brand/supa-logo.png" alt="SUPA"></div>'+
+      '<div class="vm-title">'+esc(s.title)+'</div>'+
+      '<div class="vm-note">A ń ṣe fídíò olùkọ́ náà — yóò dé sí ààyè yìí</div>'+
+      '<div class="vm-text">'+esc(s.narration||s.lead||'')+'</div>';
+    area.innerHTML='';
+    area.appendChild(m);
+  }
+  vid.addEventListener('error',showMissing);
+  var src=vid.querySelector('source');
+  if(src)src.addEventListener('error',showMissing);
+  playBtn.addEventListener('click',function(){
+    poster.classList.add('hidden');
+    var p=vid.play();
+    if(p&&p.catch)p.catch(function(){});
+  });
+  vid.addEventListener('play',function(){poster.classList.add('hidden');});
+}
+
+/* ── ÌDÚRÓ OLÙKỌ́ (àwọn ẹ̀dà tí kì í ṣe Gẹ̀ẹ́sì: àwòrán ìdúró tí a fọwọ́sí + ìtọ́ni ní èdè abínibí, kò sí ìlérí ìbámu ọ̀rọ̀ sí ẹnu) ── */
+function renderMentorPose(c,s){
+  var html='<div class="video-screen"><div class="video-area">';
+  html+='<img class="pose-bg" src="brand/poses/'+esc(s.pose||'pose1')+'.png" alt="'+esc(s.lead||s.title)+'">';
+  html+='<div class="pose-scrim"></div>';
+  html+='<div class="video-poster pose">';
+  html+='<div class="vmarks"><img src="brand/itf-logo.png" alt="ITF"><span class="rule"></span><img src="brand/supa-logo.png" alt="SUPA"></div>';
+  html+='<div class="vtitle">'+esc(s.title)+'</div>';
+  html+='<div class="vlead">'+esc(s.lead)+'</div>';
+  html+='<button class="video-play-circle" id="mentorPlayBtn" type="button" aria-label="Gbọ́ ìtọ́ni olùkọ́"><svg viewBox="0 0 24 24"><polygon points="6,3 20,12 6,21"/></svg></button>';
+  html+='<div class="vhint">Tẹ láti gbọ́ — olùkọ́ ń sọ èdè rẹ</div>';
+  html+='</div></div>';
+  html+='<div class="video-info-bar"><div class="vt">'+esc(s.title)+'</div><div class="vl">'+esc(s.lead)+'</div></div></div>';
+  c.innerHTML=html;
+  c.querySelector('#mentorPlayBtn').addEventListener('click',function(){toggleAudio();});
+  if(!window.__poseSync){
+    window.__poseSync=true;
+    var upi=updatePlayIcon;
+    updatePlayIcon=function(){
+      upi();
+      var b=document.getElementById('mentorPlayBtn');
+      if(b){
+        b.querySelector('svg').innerHTML=audioPlaying?'<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>':'<polygon points="6,3 20,12 6,21"/>';
+        b.setAttribute('aria-label',audioPlaying?'Dáwọ́ ìtọ́ni olùkọ́ dúró':'Gbọ́ ìtọ́ni olùkọ́');
+      }
+    };
+  }
+  updatePlayIcon();
+}
+
+/* ── WIDGET (generation-counter loader · 100ms polling · file:// safe) ── */
+function renderWidget(c,s){
+  var html='<div class="widget-body" id="widgetContainer">';
+  html+='<div class="widget-fallback" id="widgetLoading" style="display:flex">';
+  html+='<div class="spinner"></div><div>Ń gbé iṣẹ́ yàrá ìdárayá wá…</div></div></div>';
+  c.innerHTML=html;
+
+  /* ìwádìí tó ní ìwọ̀n lórí ohun ìkó TUNTUN — àwọn ibòjú àtijọ́ ṣì wà fún ~400ms */
+  var container=c.querySelector('#widgetContainer');
+  var loading=c.querySelector('#widgetLoading');
+
+  if(window.SAGACIA_WIDGET){try{delete window.SAGACIA_WIDGET;}catch(e){window.SAGACIA_WIDGET=undefined;}}
+  widgetGen++;
+  var thisGen=widgetGen;
+
+  function scaleWidget(){
+    var inner=container.querySelector('.widget-inner');
+    if(!inner)return;
+    var cw=container.clientWidth||1280;
+    var ch=container.clientHeight||604;
+    var sc=Math.min(cw/1280,ch/720);
+    var dx=Math.max(0,Math.round((cw-1280*sc)/2));
+    inner.style.transform='translateX('+dx+'px) scale('+sc+')';
+  }
+
+  widgetScript=document.createElement('script');
+  widgetScript.src=s.widget;
+  var loaded=false;
+  widgetScript.onerror=function(){if(widgetGen===thisGen)showWidgetFallback(container);};
+  document.head.appendChild(widgetScript);
+
+  /* poll for readiness — onload is unreliable on file://; generation guard stops stale polls */
+  widgetPollInterval=setInterval(function(){
+    if(widgetGen!==thisGen){clearInterval(widgetPollInterval);widgetPollInterval=null;return;}
+    if(window.SAGACIA_WIDGET&&typeof window.SAGACIA_WIDGET.init==='function'){
+      clearInterval(widgetPollInterval);widgetPollInterval=null;
+      if(widgetGen!==thisGen)return;
+      loaded=true;
+      try{
+        loading.style.display='none';
+        var inner=document.createElement('div');
+        inner.className='widget-inner';
+        container.appendChild(inner);
+        window.SAGACIA_WIDGET.init(inner,s);
+        requestAnimationFrame(function(){scaleWidget();});
+      }catch(e){showWidgetFallback(container);}
+    }
+  },100);
+
+  widgetTimeout=setTimeout(function(){
+    if(widgetGen!==thisGen)return;
+    if(widgetPollInterval){clearInterval(widgetPollInterval);widgetPollInterval=null;}
+    if(!loaded)showWidgetFallback(container);
+  },5000);
+}
+function showWidgetFallback(container){
+  container.innerHTML='<div class="widget-fallback" style="display:flex">'+
+    '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'+
+    '<div style="font-weight:700;color:var(--itf-primary-dark)">Iṣẹ́ yàrá ìdárayá</div>'+
+    '<div>Ìṣe tí ó ń ṣiṣẹ́ yìí nílò módúlù widget rẹ̀ láti content/widgets.</div>'+
+    '<div style="font-size:12px">Ṣàyẹ̀wò pé àwọn fáìlì widget wà nínú àkójọ ẹ̀kọ́ náà.</div></div>';
+}
+
+/* ── ÌDÁNWÒ (ìbéèrè ọ̀kọ̀ọ̀kan lẹ́ẹ̀kan · ààmì ìtẹ̀síwájú · passPercent 80 · àtúnkọ́ kí o tó tún gbìyànjú) ── */
+function normType(t){return t==='multiselect'?'multi':t;}
+function renderQuiz(c,s){
+  quizState={items:s.items,current:0,answers:[],results:[],showResults:false,selected:null};
+  for(var i=0;i<s.items.length;i++){quizState.answers.push(null);quizState.results.push(null);}
+  renderQuizItem(c);
+}
+function quizContainer(){
+  return stage.querySelector('.screen-container:last-child');
+}
+function pcSection(pc){
+  if(!pc)return 5;
+  var m=String(pc).match(/^(\d+)\.(\d+)/);
+  if(!m)return 5;
+  var a=parseInt(m[1],10),b=parseInt(m[2],10);
+  if(a===1)return b<=3?1:2;
+  if(a===2)return 3;
+  if(a===3)return 4;
+  return 5;
+}
+function renderQuizItem(c){
+  if(!c)c=quizContainer();
+  if(!c)return;
+  var qs=quizState,s=SCREENS[cur];
+  if(qs.showResults){renderQuizResults(c);return;}
+  var item=qs.items[qs.current];
+  var t=normType(item.type);
+  var answered=qs.results[qs.current]!==null;
+
+  var dots='';
+  for(var i=0;i<qs.items.length;i++){
+    var dc='qdot';
+    if(i===qs.current)dc+=' current';
+    else if(qs.results[i]===true)dc+=' correct';
+    else if(qs.results[i]===false)dc+=' wrong';
+    dots+='<span class="'+dc+'" aria-hidden="true"></span>';
+  }
+  var html='<div class="quiz-screen"><div class="quiz-topbar">';
+  html+='<div class="qt">'+esc(s.title)+'</div>';
+  html+='<div class="qsub">Ìbéèrè '+(qs.current+1)+' nínú '+qs.items.length+' · '+s.passPercent+'% láti ṣẹ́gun</div>';
+  html+='<div class="quiz-dots">'+dots+'</div></div>';
+  html+='<div class="quiz-body">';
+  html+='<div class="quiz-q">'+esc(item.text)+(t==='multi'?'<span class="qhint">Yan gbogbo èyí tí ó bá a mu, lẹ́yìn náà tẹ Ṣàyẹ̀wò ìdáhùn.</span>':(t==='classify'?'<span class="qhint">Tẹ káàdì iṣẹ́, lẹ́yìn náà tẹ ìmọ̀ ẹ̀rọ tí ó ń ṣiṣẹ́ fún un.</span>':(t==='sequence'?'<span class="qhint">Tẹ àwọn ìpele náà sínú àwọn ààyè tí a nọ́mbà sí ní ìtò tí iṣẹ́ ń ṣàn.</span>':'')))+'</div>';
+
+  if(t==='choice')html+=quizChoice(item,answered);
+  else if(t==='multi')html+=quizMulti(item,answered);
+  else if(t==='classify')html+=quizClassify(item,answered);
+  else if(t==='sequence')html+=quizSequence(item,answered);
+  else if(t==='hotspot')html+=quizHotspot(item,answered);
+
+  html+='<div class="quiz-feedback" id="qFeedback"></div>';
+  html+='</div>';
+  html+='<div class="quiz-foot">';
+  html+='<button class="qbtn ghost" id="qBack" type="button"'+(qs.current===0?' disabled':'')+'>◀ Sẹ́yìn</button>';
+  html+='<div class="spacer"></div>';
+  if(t==='multi'||t==='classify'||t==='sequence'){
+    html+='<button class="qbtn accent" id="qCheck" type="button"'+(answered?' disabled':'')+'>Ṣàyẹ̀wò ìdáhùn</button>';
+  }
+  if(t==='sequence'&&!answered){
+    html+='<button class="qbtn ghost" id="qUndo" type="button">Yí padà</button>';
+  }
+  var last=(qs.current===qs.items.length-1);
+  html+='<button class="qbtn primary" id="qNext" type="button"'+(answered?'':' disabled')+'>'+(last?'Wo àbájáde ▶':'Tẹ̀síwájú ▶')+'</button>';
+  html+='</div></div>';
+  c.innerHTML=html;
+
+  if(answered){
+    var fb=c.querySelector('#qFeedback');
+    fb.className='quiz-feedback show '+(qs.results[qs.current]?'good':'bad');
+    fb.innerHTML=(qs.results[qs.current]?'<b class="ok">✓ Ó tọ́.</b> ':'<b class="no">✕ Kò tí ì tọ́.</b> ')+esc(item.feedback||'');
+  }
+  attachQuizHandlers(c,item,t,answered);
+}
+function quizChoice(item,answered){
+  var qs=quizState;
+  var html='<div class="quiz-opts'+(item.options.length>4?' grid2':'')+'">';
+  for(var i=0;i<item.options.length;i++){
+    var cls='qopt';
+    if(answered){
+      if(i===item.answer)cls+=' correct-reveal';
+      else if(qs.answers[qs.current]===i)cls+=' wrong-reveal';
+    }else if(qs.answers[qs.current]===i)cls+=' selected';
+    html+='<button type="button" class="'+cls+'" data-idx="'+i+'"'+(answered?' disabled':'')+'>';
+    html+='<span class="mark"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span><span>'+esc(item.options[i])+'</span></button>';
+  }
+  return html+'</div>';
+}
+function quizMulti(item,answered){
+  var qs=quizState;
+  var sel=Array.isArray(qs.answers[qs.current])?qs.answers[qs.current]:[];
+  var html='<div class="quiz-opts'+(item.options.length>4?' grid2':'')+'">';
+  for(var i=0;i<item.options.length;i++){
+    var cls='qopt',isSel=sel.indexOf(i)>=0;
+    if(answered){
+      if(item.answer.indexOf(i)>=0)cls+=' correct-reveal';
+      else if(isSel)cls+=' wrong-reveal';
+    }else if(isSel)cls+=' selected';
+    html+='<button type="button" class="'+cls+'" data-idx="'+i+'" aria-pressed="'+(isSel?'true':'false')+'"'+(answered?' disabled':'')+'>';
+    html+='<span class="mark"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span><span>'+esc(item.options[i])+'</span></button>';
+  }
+  return html+'</div>';
+}
+function quizClassify(item,answered){
+  var qs=quizState;
+  var asg=qs.answers[qs.current]||{};
+  var html='<div class="qclassify-pool">';
+  for(var i=0;i<item.items.length;i++){
+    if(asg[String(i)]!==undefined)continue;
+    html+='<button type="button" class="qchip'+(qs.selected===i?' selected':'')+'" data-idx="'+i+'">'+esc(item.items[i].text)+'</button>';
+  }
+  html+='</div><div class="qclassify-bins">';
+  for(var ci=0;ci<item.categories.length;ci++){
+    html+='<button type="button" class="qbucket'+(qs.selected!==null&&qs.selected!==undefined?' armed':'')+'" data-cat="'+ci+'"'+(answered?' disabled':'')+'>';
+    html+='<span class="bt"><span class="bin-ico">'+(ci+1)+'</span>'+esc(item.categories[ci])+'</span><span class="placed">';
+    for(var ii=0;ii<item.items.length;ii++){
+      if(asg[String(ii)]===ci){
+        var pc='pchip';
+        if(answered)pc+=(item.items[ii].cat===ci?' ok':' no');
+        html+='<span class="'+pc+'">'+(answered?(item.items[ii].cat===ci?'✓ ':'✕ '):'')+esc(item.items[ii].text)+'</span>';
+      }
+    }
+    html+='</span></button>';
+  }
+  return html+'</div>';
+}
+function quizSequence(item,answered){
+  var qs=quizState;
+  var order=Array.isArray(qs.answers[qs.current])?qs.answers[qs.current]:[];
+  var html='<div class="qseq-slots">';
+  for(var p=0;p<item.items.length;p++){
+    var filled=p<order.length;
+    var sc='qslot'+(filled?' filled':'');
+    if(answered&&filled)sc+=(order[p]===item.answer[p]?' ok':' no');
+    html+='<button type="button" class="'+sc+'" data-pos="'+p+'"'+(answered||!filled?' disabled':'')+'>';
+    html+='<span class="sn">'+(p+1)+'</span><span class="st'+(filled?'':' empty')+'">'+(filled?esc(item.items[order[p]]):'Tẹ ìpele ní ìsàlẹ̀')+'</span></button>';
+  }
+  html+='</div><div class="qseq-pool">';
+  for(var i=0;i<item.items.length;i++){
+    if(order.indexOf(i)>=0)continue;
+    html+='<button type="button" class="qchip" data-idx="'+i+'"'+(answered?' disabled':'')+'>'+esc(item.items[i])+'</button>';
+  }
+  return html+'</div>';
+}
+function quizHotspot(item,answered){
+  var qs=quizState;
+  var html='<div class="qhot-wrap"><div class="qhot-area">';
+  html+='<div class="qhot-ph"><img src="brand/itf-logo.png" alt="ITF"><div class="pn">ITF · SUPA — Ibùdó Ìdárayá Solar</div><div class="pa">'+esc(item.text)+'</div></div>';
+  if(item.image)html+='<img src="'+esc(item.image)+'" alt="Ìṣàfihàn ìṣàyẹ̀wò àkọlé ẹ̀rọ" onerror="this.style.display=\'none\'">';
+  for(var i=0;i<item.hotspots.length;i++){
+    var hs=item.hotspots[i];
+    var mc='qmark';
+    if(answered){
+      if(hs.correct)mc+=' correct-hit';
+      else if(qs.answers[qs.current]===i)mc+=' wrong-hit';
+    }
+    html+='<button type="button" class="'+mc+'" style="left:'+hs.x+'%;top:'+hs.y+'%" data-idx="'+i+'" aria-label="Pápá àkọlé ẹ̀rọ '+(i+1)+'"'+(answered?' disabled':'')+'>'+(i+1)+'</button>';
+  }
+  html+='</div><div class="qhot-side">';
+  for(var j=0;j<item.hotspots.length;j++){
+    var h=item.hotspots[j];
+    var reveal=answered&&(h.correct||qs.answers[qs.current]===j);
+    html+='<div class="qhot-label"><b>Pápá '+(j+1)+'.</b> '+(reveal?esc(h.label):'Tẹ àwọn ààmì tí a nọ́mbà sí láti ṣàyẹ̀wò pápá kọ̀ọ̀kan.')+'</div>';
+  }
+  html+='</div></div>';
+  return html;
+}
+function attachQuizHandlers(c,item,t,answered){
+  var qs=quizState;
+  if(answered){
+    c.querySelector('#qNext').addEventListener('click',function(){
+      if(qs.current===qs.items.length-1){quizFinish();}
+      else{qs.current++;qs.selected=null;renderQuizItem();}
+    });
+    var bk=c.querySelector('#qBack');
+    if(bk)bk.addEventListener('click',function(){if(qs.current>0){qs.current--;qs.selected=null;renderQuizItem();}});
+    return;
+  }
+  var i;
+  if(t==='choice'){
+    var opts=c.querySelectorAll('.qopt');
+    for(i=0;i<opts.length;i++){
+      (function(el){
+        el.addEventListener('click',function(){
+          var idx=parseInt(el.getAttribute('data-idx'),10);
+          qs.answers[qs.current]=idx;
+          qs.results[qs.current]=(idx===item.answer);
+          renderQuizItem();
+        });
+      })(opts[i]);
+    }
+  }else if(t==='multi'){
+    if(!Array.isArray(qs.answers[qs.current]))qs.answers[qs.current]=[];
+    var mopts=c.querySelectorAll('.qopt');
+    for(i=0;i<mopts.length;i++){
+      (function(el){
+        el.addEventListener('click',function(){
+          var idx=parseInt(el.getAttribute('data-idx'),10);
+          var arr=qs.answers[qs.current];
+          var pos=arr.indexOf(idx);
+          if(pos>=0)arr.splice(pos,1);else arr.push(idx);
+          renderQuizItem();
+        });
+      })(mopts[i]);
+    }
+  }else if(t==='hotspot'){
+    var marks=c.querySelectorAll('.qmark');
+    for(i=0;i<marks.length;i++){
+      (function(el){
+        el.addEventListener('click',function(){
+          var idx=parseInt(el.getAttribute('data-idx'),10);
+          qs.answers[qs.current]=idx;
+          qs.results[qs.current]=!!item.hotspots[idx].correct;
+          renderQuizItem();
+        });
+      })(marks[i]);
+    }
+  }else if(t==='classify'){
+    var chips=c.querySelectorAll('.qchip');
+    for(i=0;i<chips.length;i++){
+      (function(el){
+        el.addEventListener('click',function(){
+          var idx=parseInt(el.getAttribute('data-idx'),10);
+          qs.selected=(qs.selected===idx)?null:idx;
+          renderQuizItem();
+        });
+      })(chips[i]);
+    }
+    var buckets=c.querySelectorAll('.qbucket');
+    for(i=0;i<buckets.length;i++){
+      (function(el){
+        el.addEventListener('click',function(){
+          if(qs.selected===null||qs.selected===undefined)return;
+          var cat=parseInt(el.getAttribute('data-cat'),10);
+          if(!qs.answers[qs.current])qs.answers[qs.current]={};
+          qs.answers[qs.current][String(qs.selected)]=cat;
+          qs.selected=null;
+          renderQuizItem();
+        });
+      })(buckets[i]);
+    }
+  }else if(t==='sequence'){
+    if(!Array.isArray(qs.answers[qs.current]))qs.answers[qs.current]=[];
+    var schips=c.querySelectorAll('.qseq-pool .qchip');
+    for(i=0;i<schips.length;i++){
+      (function(el){
+        el.addEventListener('click',function(){
+          var idx=parseInt(el.getAttribute('data-idx'),10);
+          var order=qs.answers[qs.current];
+          if(order.length<item.items.length&&order.indexOf(idx)<0){order.push(idx);renderQuizItem();}
+        });
+      })(schips[i]);
+    }
+    var slots=c.querySelectorAll('.qslot.filled');
+    for(i=0;i<slots.length;i++){
+      (function(el){
+        el.addEventListener('click',function(){
+          var pos=parseInt(el.getAttribute('data-pos'),10);
+          qs.answers[qs.current].splice(pos,1);
+          renderQuizItem();
+        });
+      })(slots[i]);
+    }
+    var undo=c.querySelector('#qUndo');
+    if(undo)undo.addEventListener('click',function(){qs.answers[qs.current].pop();renderQuizItem();});
+  }
+  var check=c.querySelector('#qCheck');
+  if(check)check.addEventListener('click',function(){quizSubmitItem(item,t);});
+  var back=c.querySelector('#qBack');
+  if(back)back.addEventListener('click',function(){if(qs.current>0){qs.current--;qs.selected=null;renderQuizItem();}});
+}
+function quizSubmitItem(item,t){
+  var qs=quizState;
+  var ans=qs.answers[qs.current];
+  var correct=false;
+  if(t==='multi'){
+    if(Array.isArray(ans)&&ans.length){
+      correct=JSON.stringify(ans.slice().sort())===JSON.stringify(item.answer.slice().sort());
+    }
+  }else if(t==='sequence'){
+    if(Array.isArray(ans)&&ans.length===item.items.length){
+      correct=JSON.stringify(ans)===JSON.stringify(item.answer);
+    }
+  }else if(t==='classify'){
+    if(ans&&typeof ans==='object'){
+      correct=true;
+      for(var i=0;i<item.items.length;i++){
+        if(ans[String(i)]!==item.items[i].cat)correct=false;
+      }
+      if(Object.keys(ans).length!==item.items.length)correct=false;
+    }
+  }
+  qs.results[qs.current]=correct;
+  renderQuizItem();
+}
+function quizFinish(){
+  var qs=quizState;
+  for(var i=0;i<qs.items.length;i++){
+    if(qs.results[i]===null)qs.results[i]=false;
+  }
+  qs.showResults=true;
+  renderQuizItem();
+}
+function renderQuizResults(c){
+  var qs=quizState,s=SCREENS[cur];
+  var score=0;
+  for(var i=0;i<qs.results.length;i++)if(qs.results[i]===true)score++;
+  var total=qs.items.length;
+  var pct=Math.round(score/total*100);
+  var pass=s.passPercent||80;
+  var passed=pct>=pass;
+
+  var sections=[];
+  for(var k=0;k<5;k++)sections.push({label:SECTION_SHORT[k],correct:0,total:0});
+  for(var j=0;j<qs.items.length;j++){
+    var sec=pcSection(qs.items[j].pc);
+    sections[sec-1].total++;
+    if(qs.results[j]===true)sections[sec-1].correct++;
+  }
+  window.ITF_LAST_QUIZ={pct:pct,score:score,total:total,passed:passed,passPercent:pass,sections:sections};
+
+  var html='<div class="quiz-screen"><div class="quiz-topbar"><div class="qt">'+esc(s.title)+' — Àbájáde</div>'+
+    '<div class="qsub">'+score+' / '+total+' tí ó tọ́ · '+pass+'% láti ṣẹ́gun</div></div>';
+  html+='<div class="quiz-results">';
+  html+='<div class="qr-badge '+(passed?'pass':'fail')+'">'+pct+'%<small>'+score+'/'+total+'</small></div>';
+  html+='<div class="qr-msg">'+(passed?'O ṣẹ́gun ìdánwò — ó dára gan-an, ọ̀rẹ́ mi.':'Àlàfo tí o bá rí báyìí ni àlàfo tí yóò dí padà kí ayẹ̀wò tó wò ọ́.')+'</div>';
+  html+='<div class="qr-sub">'+(passed?'O fi ìmọ̀ tó lágbára hàn káàkiri ẹ̀ka náà. Gbé e lọ sínú àwọn ọ̀nà ẹ̀rí yàrá ìdárayá.':'Àtúnkọ́ ń wá kí o tó tún gbìyànjú. Ṣí Ibùdó Ọgbọ́n, rìn gba àwọn ilẹ̀kùn fún àwọn apá tí o ṣàṣìṣe, lẹ́yìn náà padà wá tún un gbìyànjú.')+'</div>';
+  html+='<div class="qr-sections">';
+  for(var m=0;m<sections.length;m++){
+    var st=sections[m];
+    var sp=st.total?Math.round(st.correct/st.total*100):0;
+    html+='<div class="qr-sec"><div class="sl">'+esc(st.label)+'</div><div class="sb"><i style="width:'+sp+'%"></i></div><div class="sv">'+(st.total?st.correct+' / '+st.total:'—')+'</div></div>';
+  }
+  html+='</div><div class="qr-actions">';
+  if(!passed){
+    html+='<button class="qbtn accent" id="qRemediate" type="button">Ṣí Ibùdó Ọgbọ́n</button>';
+    html+='<button class="qbtn primary" id="qRetry" type="button"'+(visited['S39']?'':' disabled title="Àtúnkọ́ kí o tó tún gbìyànjú — bẹ̀wò Ibùdó Ọgbọ́n kọ́kọ́"')+'>Tún ìdánwò gbìyànjú</button>';
+  }
+  html+='<button class="qbtn '+(passed?'primary':'ghost')+'" id="qContinue" type="button">Tẹ̀síwájú ▶</button>';
+  html+='</div>';
+  if(!passed&&!visited['S39'])html+='<div class="qr-note">Àtúnkọ́ kí o tó tún gbìyànjú ni òfin náà — Ibùdó Ọgbọ́n ń ṣí ilẹ̀kùn márùn-ún padà sínú ẹ̀ka náà.</div>';
+  html+='</div></div>';
+  c.innerHTML=html;
+  var rem=c.querySelector('#qRemediate');
+  if(rem)rem.addEventListener('click',function(){goTo(38);});
+  var retry=c.querySelector('#qRetry');
+  if(retry)retry.addEventListener('click',function(){renderQuiz(c,SCREENS[cur]);});
+  c.querySelector('#qContinue').addEventListener('click',function(){goTo(cur+1);});
+}
+
+/* ── ÀWỌN OHUN ÈLÒ ── */
+function renderResources(c,s){
+  var icons={
+    book:'<svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+    wrench:'<svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>',
+    clipboard:'<svg viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>'
+  };
+  var dl='<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+  var html='<div class="resources-screen"><div class="resources-title">'+esc(s.title)+'</div>'+
+    '<div class="resources-lead">'+esc(s.lead)+'</div><div class="resources-grid">';
+  var rs=s.resources||[];
+  for(var i=0;i<rs.length;i++){
+    var r=rs[i];
+    var ico=i<3?icons.book:(i===3?icons.clipboard:(i===4?icons.clipboard:icons.wrench));
+    html+='<div class="resource-card"><img class="rc-mark" src="brand/itf-logo.png" alt="ITF">';
+    html+='<div class="rc-ico">'+ico+'</div>';
+    html+='<div class="rc-name">'+esc(r.name)+'</div>';
+    html+='<div class="rc-desc">'+esc(r.desc)+'</div>';
+    html+='<a class="rc-dl" href="'+esc(r.file)+'" download>'+dl+' Ìgbàsílẹ̀</a></div>';
+  }
+  html+='</div></div>';
+  c.innerHTML=html;
+}
+
+/* ── boot ── */
+visited[SCREENS[0].id]=true;
+renderScreen();
+updateStrip();
+})();
+</script>
+<script src="content/ptv3-mount.js"></script>
+</body>
+</html>
