@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="pcm-NG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" href="brand/itf-logo.png">
+<title>U04 · How Solar Photovoltaic Systems Dey Work — ITF-SUPA Skill-Up Artisans</title>
+<style>
+/* ── ITF-SUPA training-bay chassis · tokens injected from registry/clients/itf/brand.json ── */
+:root{
+  --itf-primary:#028543;
+  --itf-primary-rgb:2,133,67;
+  --itf-primary-dark:#016237;
+  --itf-primary-dark-rgb:1,98,55;
+  --itf-accent:#D8813C;
+  --itf-accent-rgb:216,129,60;
+  --itf-accent-deep:#A65E1E;
+  --itf-accent-deep-rgb:166,94,30;
+  --itf-accent-soft:#FBF0DA;
+  --itf-accent-soft-rgb:251,240,218;
+  --itf-surface:#FAF6EE;
+  --itf-surface-rgb:250,246,238;
+  --itf-ink:#17251C;
+  --itf-ink-rgb:23,37,28;
+  --itf-success:#1E7E34;
+  --itf-success-rgb:30,126,52;
+  --itf-danger:#D02A32;
+  --itf-danger-rgb:208,42,50;
+  --itf-danger-brand:#EC313A;
+  --itf-danger-brand-rgb:236,49,58;
+  --itf-warning:#A65E1E;
+  --itf-warning-rgb:166,94,30;
+  --itf-info:#0B5CAD;
+  --itf-info-rgb:11,92,173;
+  --itf-paper:#FFFFFF;
+  --itf-line:#E4DCC9;
+  --itf-muted:#5A6B60;
+  --itf-stage:#0E241A;
+  --itf-stage-deep:#081710;
+  --itf-font:"Segoe UI",system-ui,-apple-system,Roboto,Ubuntu,Cantarell,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--itf-stage-deep);font-family:var(--itf-font);color:var(--itf-ink)}
+#letterbox{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#player{position:relative;width:1280px;height:720px;flex-shrink:0;background:var(--itf-surface);
+  transform-origin:center center;box-shadow:0 10px 60px rgba(0,0,0,.5);overflow:hidden}
+
+/* ── slim dual-logo brand band ── */
+#brandBand{position:absolute;top:0;left:0;right:0;height:52px;z-index:20;
+  background:linear-gradient(90deg,var(--itf-primary-dark),var(--itf-primary) 160%);
+  display:flex;align-items:center;gap:14px;padding:0 18px;border-bottom:2px solid var(--itf-accent)}
+#brandBand .lockup{display:flex;align-items:center;gap:9px;flex-shrink:0}
+#brandBand .lockup img{height:32px;width:auto;background:var(--itf-paper);border-radius:7px;padding:2px}
+#brandBand .lockup .rule{width:1px;height:26px;background:rgba(var(--itf-paper-rgb),.4)}
+#brandBand .band-title{flex:1;text-align:center;color:var(--itf-paper);font-weight:600;font-size:14.5px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#brandBand .band-code{color:var(--itf-accent-soft);font-size:12px;font-weight:600;flex-shrink:0;letter-spacing:.4px}
+
+/* ── full-bleed cinematic stage ── */
+#stage{position:absolute;top:52px;left:0;right:0;height:604px;background:var(--itf-stage);overflow:hidden}
+.screen-container{position:absolute;inset:0;opacity:0;transition:opacity .35s ease}
+.screen-container.active{opacity:1}
+
+/* ── bottom job-card progress strip ── */
+#jobStrip{position:absolute;left:0;right:0;bottom:0;height:64px;z-index:20;background:var(--itf-paper);
+  border-top:3px solid var(--itf-accent);display:flex;align-items:center;gap:12px;padding:0 16px}
+#jobStrip .nav{min-width:118px;height:48px;border:none;border-radius:10px;font-family:inherit;
+  font-weight:700;font-size:13.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;
+  transition:filter .15s,opacity .15s}
+#jobStrip .nav.next{background:var(--itf-accent);color:var(--itf-paper)}
+#jobStrip .nav.prev{background:var(--itf-accent-soft);color:var(--itf-accent-deep);border:1px solid var(--itf-line)}
+#jobStrip .nav:hover:not(:disabled){filter:brightness(1.07)}
+#jobStrip .nav:disabled{opacity:.4;cursor:default}
+.strip-mid{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.chips{display:flex;gap:6px;justify-content:center}
+.chipsec{font-family:inherit;font-size:11.5px;font-weight:700;padding:5px 11px;border-radius:20px;cursor:pointer;
+  background:var(--itf-accent-soft);color:var(--itf-accent-deep);border:1px solid var(--itf-line);transition:all .2s}
+.chipsec:hover{border-color:var(--itf-accent)}
+.chipsec.on{background:var(--itf-primary);color:var(--itf-paper);border-color:var(--itf-primary)}
+.chipsec.peek{border-color:var(--itf-accent);box-shadow:0 0 0 2px rgba(var(--itf-accent-rgb),.35)}
+/* ── section outline popover: tap a chip, its screens fold up; pick one, it folds back ── */
+#outlinePanel{position:absolute;left:50%;bottom:76px;width:872px;max-width:calc(100% - 40px);z-index:40;
+  background:var(--itf-paper);border:1.5px solid var(--itf-line);border-top:4px solid var(--itf-accent);
+  border-radius:16px;box-shadow:0 22px 60px rgba(var(--itf-ink-rgb),.35);
+  transform:translate(-50%,18px);opacity:0;pointer-events:none;visibility:hidden;
+  transition:transform .3s cubic-bezier(.22,.9,.3,1),opacity .24s ease,visibility 0s linear .3s;
+  display:flex;flex-direction:column}
+#outlinePanel.open{transform:translate(-50%,0);opacity:1;pointer-events:auto;visibility:visible;
+  transition:transform .3s cubic-bezier(.22,.9,.3,1),opacity .24s ease}
+.ol-caret{position:absolute;bottom:-7px;width:12px;height:12px;background:var(--itf-paper);
+  border-right:1.5px solid var(--itf-line);border-bottom:1.5px solid var(--itf-line);transform:rotate(45deg);margin-left:-6px}
+.ol-head{display:flex;align-items:center;gap:14px;padding:14px 18px 10px;flex-shrink:0}
+.ol-kicker{display:block;font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--itf-accent-deep);margin-bottom:3px}
+.ol-head h3{font-size:17px;font-weight:800;color:var(--itf-primary-dark);line-height:1.2}
+#olCount{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--itf-muted);white-space:nowrap}
+#olClose{width:44px;height:44px;flex-shrink:0;border:1.5px solid var(--itf-line);border-radius:10px;background:var(--itf-accent-soft);
+  color:var(--itf-accent-deep);font-size:17px;font-weight:800;cursor:pointer;transition:all .15s}
+#olClose:hover{border-color:var(--itf-accent);filter:brightness(1.05)}
+.ol-list{overflow-y:auto;overscroll-behavior:contain;padding:2px 12px 10px;display:flex;flex-direction:column;gap:6px;
+  max-height:252px;scrollbar-width:thin;scrollbar-color:var(--itf-accent) var(--itf-accent-soft)}
+.ol-list::-webkit-scrollbar{width:10px}
+.ol-list::-webkit-scrollbar-track{background:var(--itf-accent-soft);border-radius:5px;margin:2px 0}
+.ol-list::-webkit-scrollbar-thumb{background:var(--itf-accent);border-radius:5px;border:2px solid var(--itf-accent-soft)}
+.ol-list::-webkit-scrollbar-thumb:hover{background:var(--itf-accent-deep)}
+.ol-item{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:7px 12px;text-align:left;
+  font-family:inherit;background:#fff;border:1.5px solid var(--itf-line);border-radius:12px;cursor:pointer;
+  transition:border-color .15s,background .15s,transform .15s}
+.ol-item:hover{border-color:var(--itf-accent);transform:translateX(3px)}
+.ol-item:focus-visible{outline:2px solid var(--itf-accent);outline-offset:2px}
+.ol-item .ol-n{flex-shrink:0;width:34px;height:34px;border-radius:9px;background:var(--itf-accent-soft);color:var(--itf-accent-deep);
+  font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.ol-item .ol-t{flex:1;min-width:0;font-size:13px;font-weight:700;color:var(--itf-ink);line-height:1.3;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ol-item .ol-tag{flex-shrink:0;font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;
+  padding:4px 9px;border-radius:999px;background:rgba(var(--itf-primary-rgb),.08);color:var(--itf-primary-dark);border:1px solid rgba(var(--itf-primary-rgb),.25)}
+.ol-item .ol-tag.video{background:rgba(var(--itf-info-rgb),.08);color:var(--itf-info);border-color:rgba(var(--itf-info-rgb),.3)}
+.ol-item .ol-tag.demo{background:rgba(var(--itf-accent-rgb),.12);color:var(--itf-accent-deep);border-color:rgba(var(--itf-accent-rgb),.4)}
+.ol-item .ol-tag.quiz{background:rgba(var(--itf-danger-rgb),.07);color:var(--itf-danger);border-color:rgba(var(--itf-danger-rgb),.3)}
+.ol-item .ol-v{flex-shrink:0;width:18px;font-size:13px;font-weight:800;color:var(--itf-success);text-align:center}
+.ol-item.now{border-color:var(--itf-primary);background:rgba(var(--itf-success-rgb),.06)}
+.ol-item.now .ol-n{background:var(--itf-primary);color:var(--itf-paper)}
+.ol-item .ol-now{flex-shrink:0;font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--itf-paper);
+  background:var(--itf-primary);border-radius:999px;padding:4px 10px}
+.ol-foot{flex-shrink:0;display:flex;align-items:center;gap:12px;padding:9px 18px;border-top:1px solid var(--itf-line);
+  background:var(--itf-accent-soft);border-radius:0 0 14px 14px;font-size:11px;font-weight:700;color:var(--itf-accent-deep)}
+#olVisited{margin-left:auto;color:var(--itf-primary-dark)}
+@keyframes olIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+#outlinePanel.open .ol-item{animation:olIn .32s ease both}
+@media (prefers-reduced-motion:reduce){#outlinePanel,.ol-item{transition:none!important;animation:none!important}}
+.strip-status{display:flex;align-items:center;gap:9px;width:100%;max-width:520px}
+#screenStatus{font-size:10.5px;font-weight:700;color:var(--itf-muted);white-space:nowrap}
+.prog{flex:1;height:4px;border-radius:2px;background:var(--itf-line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;border-radius:2px;background:linear-gradient(90deg,var(--itf-accent),var(--itf-primary));transition:width .4s}
+#pctText{font-size:10.5px;font-weight:700;color:var(--itf-muted);min-width:28px;text-align:right}
+.strip-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+#btnPlay,#btnTranscript{height:48px;border-radius:10px;font-family:inherit;font-weight:700;font-size:13px;cursor:pointer;
+  display:flex;align-items:center;gap:7px;padding:0 14px;transition:filter .15s,opacity .15s}
+#btnPlay{background:var(--itf-primary);color:var(--itf-paper);border:none;min-width:96px;justify-content:center}
+#btnPlay:hover:not(:disabled){filter:brightness(1.08)}
+#btnPlay:disabled{opacity:.45;cursor:not-allowed}
+#btnPlay svg{width:15px;height:15px;fill:currentColor;stroke:none}
+#btnTranscript{background:var(--itf-paper);color:var(--itf-primary-dark);border:1.5px solid var(--itf-line)}
+#btnTranscript:hover{border-color:var(--itf-primary)}
+#btnTranscript svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ── transcript overlay ── */
+#transcriptOverlay{position:absolute;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
+  background:rgba(var(--itf-ink-rgb),.55)}
+#transcriptOverlay.open{display:flex}
+.transcript-panel{width:880px;max-height:560px;background:var(--itf-paper);border-radius:16px;overflow:hidden;
+  border-top:5px solid var(--itf-accent);box-shadow:0 18px 60px rgba(0,0,0,.35);display:flex;flex-direction:column}
+.transcript-head{display:flex;align-items:center;gap:12px;padding:16px 24px;border-bottom:1px solid var(--itf-line)}
+.transcript-head .tt{flex:1;font-size:15px;font-weight:800;color:var(--itf-primary-dark)}
+#transcriptClose{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--itf-line);background:var(--itf-paper);
+  color:var(--itf-ink);font-size:17px;font-weight:700;cursor:pointer;font-family:inherit}
+#transcriptClose:hover{border-color:var(--itf-danger);color:var(--itf-danger)}
+#transcriptBody{padding:20px 26px 24px;font-size:15.5px;line-height:1.62;color:var(--itf-ink);overflow:hidden}
+
+/* ── title screen ── */
+.title-screen{position:absolute;inset:0;overflow:hidden;background:linear-gradient(150deg,var(--itf-primary) 0%,var(--itf-primary-dark) 70%,var(--itf-stage) 100%)}
+.title-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.5}
+.title-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(var(--itf-ink-rgb),.38) 0%,rgba(var(--itf-ink-rgb),.66) 46%,rgba(var(--itf-ink-rgb),.84) 100%)}
+.title-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px 60px;text-align:center}
+.title-lockup{display:flex;align-items:center;gap:14px;background:var(--itf-paper);border-radius:12px;padding:9px 18px}
+.title-lockup img{height:48px;width:auto}
+.title-lockup .rule{width:1px;height:40px;background:var(--itf-line)}
+.title-eyebrow{display:flex;align-items:center;gap:12px;color:var(--itf-accent-soft);font-size:12.5px;font-weight:800;letter-spacing:2.4px;text-transform:uppercase}
+.title-eyebrow .tr{width:36px;height:2px;background:var(--itf-accent)}
+.title-heading{font-size:42px;font-weight:800;color:var(--itf-paper);line-height:1.12;max-width:980px;letter-spacing:-.4px}
+.title-lead{font-size:16px;color:var(--itf-paper);font-weight:600;text-shadow:0 1px 10px rgba(var(--itf-ink-rgb),.6)}
+.title-meta{display:flex;gap:10px;margin-top:4px}
+.title-meta span{font-size:12px;font-weight:700;color:var(--itf-accent-soft);border:1px solid rgba(var(--itf-paper-rgb),.35);border-radius:999px;padding:7px 15px;background:rgba(var(--itf-paper-rgb),.08)}
+.title-cta{margin-top:12px;min-height:64px;border:none;border-radius:14px;background:var(--itf-accent);color:var(--itf-paper);
+  font-family:inherit;font-size:16.5px;font-weight:800;padding:0 34px;cursor:pointer;display:flex;align-items:center;gap:11px;
+  box-shadow:0 8px 26px rgba(var(--itf-ink-rgb),.35);transition:filter .15s,transform .15s}
+.title-cta:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.title-cta svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+
+/* ── video screens ── */
+.video-screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--itf-stage)}
+.video-area{position:relative;flex:1;min-height:0;background:var(--itf-stage-deep)}
+.video-area video{width:100%;height:100%;object-fit:contain;display:block;background:var(--itf-stage-deep)}
+.video-poster{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;
+  background:linear-gradient(150deg,var(--itf-primary) 0%,var(--itf-primary-dark) 65%,var(--itf-stage) 100%);text-align:center;padding:24px}
+.video-poster.hidden{display:none}
+.pose-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%}
+.pose-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(var(--itf-ink-rgb),.12) 0%,rgba(var(--itf-ink-rgb),.42) 55%,rgba(var(--itf-ink-rgb),.84) 100%)}
+.video-poster.pose{background:transparent}
+.video-poster.pose .vtitle{text-shadow:0 2px 14px rgba(var(--itf-ink-rgb),.75)}
+.video-poster.pose .vlead{text-shadow:0 1px 10px rgba(var(--itf-ink-rgb),.7)}
+.video-poster.pose .vhint{color:var(--itf-paper);text-shadow:0 1px 8px rgba(var(--itf-ink-rgb),.7)}
+.video-poster .vmarks{display:flex;align-items:center;gap:12px;background:var(--itf-paper);border-radius:11px;padding:7px 15px}
+.video-poster .vmarks img{height:40px;width:auto}
+.video-poster .vmarks .rule{width:1px;height:32px;background:var(--itf-line)}
+.video-poster .vtitle{font-size:24px;font-weight:800;color:var(--itf-paper)}
+.video-poster .vlead{font-size:14px;color:rgba(var(--itf-paper-rgb),.82)}
+.video-play-circle{width:84px;height:84px;border-radius:50%;border:none;background:var(--itf-accent);color:var(--itf-paper);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 8px 30px rgba(var(--itf-ink-rgb),.4);transition:transform .15s,filter .15s}
+.video-play-circle:hover{transform:scale(1.06);filter:brightness(1.08)}
+.video-play-circle svg{width:34px;height:34px;fill:currentColor;margin-left:5px}
+.video-poster .vhint{font-size:12px;font-weight:700;color:var(--itf-accent-soft);letter-spacing:1.4px;text-transform:uppercase}
+.video-missing{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  background:linear-gradient(150deg,var(--itf-primary) 0%,var(--itf-primary-dark) 65%,var(--itf-stage) 100%);text-align:center;padding:26px 90px}
+.video-missing .vmarks{display:flex;align-items:center;gap:12px;background:var(--itf-paper);border-radius:11px;padding:7px 15px}
+.video-missing .vmarks img{height:38px;width:auto}
+.video-missing .vmarks .rule{width:1px;height:30px;background:var(--itf-line)}
+.video-missing .vm-title{font-size:21px;font-weight:800;color:var(--itf-paper)}
+.video-missing .vm-note{font-size:13px;font-weight:700;color:var(--itf-accent-soft);border:1px solid rgba(var(--itf-paper-rgb),.35);border-radius:999px;padding:6px 15px}
+.video-missing .vm-text{font-size:13.5px;line-height:1.55;color:rgba(var(--itf-paper-rgb),.88);max-width:900px}
+.video-info-bar{height:58px;flex-shrink:0;background:var(--itf-paper);border-top:1px solid var(--itf-line);display:flex;align-items:center;gap:14px;padding:0 24px}
+.video-info-bar .vt{font-size:14.5px;font-weight:800;color:var(--itf-primary-dark);white-space:nowrap}
+.video-info-bar .vl{font-size:12.5px;color:var(--itf-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ── widget screens ── */
+.widget-body{position:absolute;inset:0;overflow:hidden}
+.widget-inner{width:1280px;height:720px;transform-origin:top left;flex-shrink:0}
+.widget-fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  background:var(--itf-surface);color:var(--itf-muted);font-size:14px;text-align:center;padding:40px}
+.widget-fallback svg{width:40px;height:40px;fill:none;stroke:var(--itf-accent-deep);stroke-width:1.6;stroke-linecap:round}
+.spinner{width:38px;height:38px;border-radius:50%;border:3px solid var(--itf-line);border-top-color:var(--itf-primary);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── quiz screens ── */
+.quiz-screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--itf-surface);padding:16px 30px 14px}
+.quiz-topbar{display:flex;align-items:center;gap:14px;height:40px;flex-shrink:0}
+.quiz-topbar .qt{font-size:15.5px;font-weight:800;color:var(--itf-primary-dark);white-space:nowrap}
+.quiz-topbar .qsub{font-size:11.5px;font-weight:700;color:var(--itf-accent-deep);background:var(--itf-accent-soft);border-radius:999px;padding:4px 11px;white-space:nowrap}
+.quiz-dots{display:flex;gap:6px;flex:1;justify-content:flex-end;align-items:center}
+.qdot{width:13px;height:13px;border-radius:50%;background:var(--itf-line);border:2px solid transparent;flex-shrink:0}
+.qdot.current{border-color:var(--itf-accent-deep);background:var(--itf-accent-soft)}
+.qdot.correct{background:var(--itf-success)}
+.qdot.wrong{background:var(--itf-danger)}
+.quiz-body{flex:1;min-height:0;display:flex;flex-direction:column;padding-top:8px}
+.quiz-q{font-size:17px;font-weight:700;color:var(--itf-ink);line-height:1.35;margin-bottom:10px}
+.quiz-q .qhint{display:block;font-size:12px;font-weight:600;color:var(--itf-muted);font-style:italic;margin-top:3px}
+.quiz-opts{display:flex;flex-direction:column;gap:8px}
+.quiz-opts.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qopt{min-height:64px;display:flex;align-items:center;gap:12px;text-align:left;background:var(--itf-paper);
+  border:1.5px solid var(--itf-line);border-radius:12px;padding:9px 16px;font-family:inherit;font-size:14px;font-weight:600;
+  color:var(--itf-ink);cursor:pointer;transition:border-color .15s,background .15s;line-height:1.35}
+.qopt:hover:not(:disabled){border-color:var(--itf-primary)}
+.qopt .mark{width:26px;height:26px;border-radius:8px;border:2px solid var(--itf-line);flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.qopt .mark svg{width:14px;height:14px;fill:none;stroke:var(--itf-paper);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.qopt.selected{border-color:var(--itf-primary);background:rgba(var(--itf-primary-rgb),.07)}
+.qopt.selected .mark{border-color:var(--itf-primary);background:var(--itf-primary)}
+.qopt.selected .mark svg{opacity:1}
+.qopt.correct-reveal{border-color:var(--itf-success);background:rgba(var(--itf-success-rgb),.09)}
+.qopt.correct-reveal .mark{border-color:var(--itf-success);background:var(--itf-success)}
+.qopt.correct-reveal .mark svg{opacity:1}
+.qopt.wrong-reveal{border-color:var(--itf-danger);background:rgba(var(--itf-danger-rgb),.07)}
+.qopt.wrong-reveal .mark{border-color:var(--itf-danger);background:var(--itf-danger)}
+.qopt.wrong-reveal .mark svg{opacity:1}
+.qopt:disabled{cursor:default}
+.quiz-feedback{margin-top:10px;border-radius:12px;padding:11px 16px;font-size:13.5px;line-height:1.45;display:none;flex-shrink:0}
+.quiz-feedback.show{display:block}
+.quiz-feedback.good{background:rgba(var(--itf-success-rgb),.1);border:1.5px solid var(--itf-success);color:var(--itf-ink)}
+.quiz-feedback.bad{background:rgba(var(--itf-danger-rgb),.07);border:1.5px solid var(--itf-danger);color:var(--itf-ink)}
+.quiz-feedback b.ok{color:var(--itf-success)}
+.quiz-feedback b.no{color:var(--itf-danger)}
+.quiz-foot{height:58px;flex-shrink:0;display:flex;align-items:center;gap:10px;border-top:1px solid var(--itf-line);margin-top:8px}
+.quiz-foot .spacer{flex:1}
+.qbtn{min-height:48px;border:none;border-radius:11px;font-family:inherit;font-size:14px;font-weight:800;padding:0 22px;cursor:pointer;transition:filter .15s,opacity .15s}
+.qbtn:hover:not(:disabled){filter:brightness(1.07)}
+.qbtn:disabled{opacity:.4;cursor:not-allowed}
+.qbtn.primary{background:var(--itf-primary);color:var(--itf-paper)}
+.qbtn.accent{background:var(--itf-accent);color:var(--itf-paper)}
+.qbtn.ghost{background:var(--itf-paper);color:var(--itf-primary-dark);border:1.5px solid var(--itf-line)}
+/* classify */
+.qclassify-pool{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.qchip{min-height:52px;border-radius:11px;border:1.5px solid var(--itf-line);background:var(--itf-paper);font-family:inherit;
+  font-size:13px;font-weight:700;color:var(--itf-ink);padding:8px 14px;cursor:pointer;transition:all .15s;line-height:1.3}
+.qchip:hover{border-color:var(--itf-accent)}
+.qchip.selected{border-color:var(--itf-accent-deep);background:var(--itf-accent-soft);box-shadow:0 0 0 2px rgba(var(--itf-accent-rgb),.35)}
+.qclassify-bins{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1;min-height:0}
+.qbucket{border:2px dashed var(--itf-line);border-radius:14px;background:var(--itf-paper);padding:10px 14px;cursor:pointer;
+  display:flex;flex-direction:column;gap:7px;transition:border-color .15s,background .15s;font-family:inherit;text-align:left}
+.qbucket:hover{border-color:var(--itf-primary)}
+.qbucket.armed{border-color:var(--itf-accent);background:var(--itf-accent-soft)}
+.qbucket .bt{font-size:14px;font-weight:800;color:var(--itf-primary-dark);display:flex;align-items:center;gap:8px}
+.qbucket .bt .bin-ico{width:22px;height:22px;border-radius:7px;background:var(--itf-primary);color:var(--itf-paper);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
+.qbucket .placed{display:flex;flex-wrap:wrap;gap:6px}
+.qbucket .pchip{font-size:12px;font-weight:700;border-radius:8px;padding:5px 10px;background:rgba(var(--itf-primary-rgb),.08);border:1px solid rgba(var(--itf-primary-rgb),.3);color:var(--itf-ink)}
+.qbucket .pchip.ok{background:rgba(var(--itf-success-rgb),.1);border-color:var(--itf-success)}
+.qbucket .pchip.no{background:rgba(var(--itf-danger-rgb),.08);border-color:var(--itf-danger)}
+/* sequence */
+.qseq-slots{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:10px}
+.qslot{min-height:96px;border:2px dashed var(--itf-line);border-radius:12px;background:var(--itf-paper);padding:8px 10px;cursor:pointer;
+  font-family:inherit;display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;transition:border-color .15s}
+.qslot .sn{width:26px;height:26px;border-radius:50%;background:var(--itf-accent-soft);color:var(--itf-accent-deep);font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.qslot.filled{border-style:solid;border-color:var(--itf-primary)}
+.qslot.filled .sn{background:var(--itf-primary);color:var(--itf-paper)}
+.qslot .st{font-size:12.5px;font-weight:700;color:var(--itf-ink);line-height:1.3}
+.qslot .st.empty{color:var(--itf-muted);font-weight:600;font-style:italic}
+.qslot.ok{border-color:var(--itf-success)}
+.qslot.no{border-color:var(--itf-danger)}
+.qseq-pool{display:flex;flex-wrap:wrap;gap:8px}
+/* hotspot */
+.qhot-wrap{display:flex;gap:16px;flex:1;min-height:0}
+.qhot-area{position:relative;flex:1;border-radius:14px;overflow:hidden;background:linear-gradient(150deg,var(--itf-primary),var(--itf-primary-dark));border:1px solid var(--itf-line)}
+.qhot-area img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.qhot-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px}
+.qhot-ph img{position:static;width:auto;height:52px;object-fit:contain;background:var(--itf-paper);border-radius:10px;padding:5px}
+.qhot-ph .pn{font-size:12px;font-weight:800;letter-spacing:1.6px;color:var(--itf-paper);text-transform:uppercase}
+.qhot-ph .pa{font-size:12.5px;color:rgba(var(--itf-paper-rgb),.85);max-width:420px;line-height:1.45}
+.qmark{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:3px solid var(--itf-paper);
+  background:rgba(var(--itf-ink-rgb),.55);color:var(--itf-paper);font-family:inherit;font-size:17px;font-weight:800;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:transform .15s,background .15s;box-shadow:0 3px 12px rgba(0,0,0,.35)}
+.qmark:hover{transform:scale(1.08);background:rgba(var(--itf-accent-rgb),.8)}
+.qmark.correct-hit{background:var(--itf-success);border-color:var(--itf-paper)}
+.qmark.wrong-hit{background:var(--itf-danger);border-color:var(--itf-paper)}
+.qmark:disabled{cursor:default}
+.qhot-side{width:330px;flex-shrink:0;display:flex;flex-direction:column;gap:10px}
+.qhot-label{font-size:12.5px;line-height:1.4;background:var(--itf-paper);border:1px solid var(--itf-line);border-radius:10px;padding:9px 12px;color:var(--itf-ink)}
+.qhot-label b{color:var(--itf-primary-dark)}
+/* results */
+.quiz-results{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.qr-badge{width:132px;height:132px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:34px;font-weight:800;color:var(--itf-paper);box-shadow:0 8px 26px rgba(var(--itf-ink-rgb),.2)}
+.qr-badge.pass{background:var(--itf-success)}
+.qr-badge.fail{background:var(--itf-accent-deep)}
+.qr-badge small{font-size:13px;font-weight:700;opacity:.85}
+.qr-msg{font-size:20px;font-weight:800;color:var(--itf-primary-dark)}
+.qr-sub{font-size:13.5px;color:var(--itf-muted);max-width:760px;line-height:1.5}
+.qr-sections{display:flex;gap:10px;margin-top:2px}
+.qr-sec{width:150px;background:var(--itf-paper);border:1px solid var(--itf-line);border-radius:11px;padding:9px 12px;text-align:left}
+.qr-sec .sl{font-size:10.5px;font-weight:800;color:var(--itf-muted);text-transform:uppercase;letter-spacing:.6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qr-sec .sb{height:6px;border-radius:3px;background:var(--itf-line);overflow:hidden;margin:6px 0 4px}
+.qr-sec .sb i{display:block;height:100%;background:var(--itf-primary)}
+.qr-sec .sv{font-size:11.5px;font-weight:700;color:var(--itf-ink)}
+.qr-actions{display:flex;gap:12px;margin-top:6px}
+.qr-note{font-size:12px;font-weight:700;color:var(--itf-accent-deep)}
+
+/* ── resources screens ── */
+.resources-screen{position:absolute;inset:0;background:var(--itf-surface);padding:22px 36px;display:flex;flex-direction:column}
+.resources-title{font-size:23px;font-weight:800;color:var(--itf-primary-dark)}
+.resources-lead{font-size:13.5px;color:var(--itf-muted);margin:4px 0 16px}
+.resources-grid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:14px;min-height:0}
+.resource-card{background:var(--itf-paper);border:1px solid var(--itf-line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:7px;
+  box-shadow:0 2px 10px rgba(var(--itf-ink-rgb),.05);position:relative;overflow:hidden}
+.resource-card .rc-mark{position:absolute;top:12px;right:14px;height:24px;width:auto;opacity:.9}
+.resource-card .rc-ico{width:42px;height:42px;border-radius:11px;background:var(--itf-accent-soft);display:flex;align-items:center;justify-content:center}
+.resource-card .rc-ico svg{width:21px;height:21px;fill:none;stroke:var(--itf-accent-deep);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.resource-card .rc-name{font-size:15px;font-weight:800;color:var(--itf-primary-dark);padding-right:34px}
+.resource-card .rc-desc{font-size:12px;line-height:1.45;color:var(--itf-muted);flex:1}
+.resource-card .rc-dl{min-height:48px;border-radius:10px;background:var(--itf-primary);color:var(--itf-paper);text-decoration:none;
+  display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:800;transition:filter .15s}
+.resource-card .rc-dl:hover{filter:brightness(1.08)}
+.resource-card .rc-dl svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<div id="letterbox">
+  <div id="player">
+    <header id="brandBand">
+      <div class="lockup">
+        <img src="brand/itf-logo.png" alt="Industrial Training Fund logo">
+        <span class="rule"></span>
+        <img src="brand/supa-logo.png" alt="SUPA — Skill-Up Artisans logo">
+      </div>
+      <div class="band-title">How Solar Photovoltaic Systems Dey Work</div>
+      <div class="band-code">Unit 04 · PWR/SPV/004/L1</div>
+    </header>
+    <main id="stage" aria-live="polite"></main>
+    <div id="outlinePanel" role="region" aria-labelledby="olTitle" aria-hidden="true">
+      <div class="ol-head">
+        <div><span class="ol-kicker">Section list</span><h3 id="olTitle">Section</h3></div>
+        <span id="olCount"></span>
+        <button id="olClose" type="button" aria-label="Fold the section list back">&#215;</button>
+      </div>
+      <div class="ol-list" id="olList"></div>
+      <div class="ol-foot"><span>Tap any screen make you jump go there — the section list go fold back once you choose.</span><span id="olVisited"></span></div>
+      <div class="ol-caret" id="olCaret"></div>
+    </div>
+    <footer id="jobStrip">
+      <button id="btnPrev" class="nav prev" aria-label="Screen wey dey back">&#9664; Back</button>
+      <div class="strip-mid">
+        <div class="chips" id="secChips" role="navigation" aria-label="The unit sections"></div>
+        <div class="strip-status">
+          <span id="screenStatus">S01 · 1 / 42</span>
+          <div class="prog" aria-hidden="true"><i id="progFill"></i></div>
+          <span id="pctText">0%</span>
+        </div>
+      </div>
+      <div class="strip-right">
+        <button id="btnPlay" aria-label="Play the narration" title="Play the narration">
+          <svg id="playIcon" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6,3 20,12 6,21"/></svg>
+          <span id="playLabel">Play</span>
+        </button>
+        <button id="btnTranscript" aria-label="Show the narration transcript" title="Show transcript">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/></svg>
+          Transcript
+        </button>
+        <button id="btnNext" class="nav next" aria-label="Next screen">Next &#9654;</button>
+      </div>
+    </footer>
+    <div id="transcriptOverlay" role="dialog" aria-modal="true" aria-label="The narration transcript">
+      <div class="transcript-panel">
+        <div class="transcript-head">
+          <div class="tt" id="transcriptTitle">Transcript</div>
+          <button id="transcriptClose" aria-label="Close the transcript">&#10005;</button>
+        </div>
+        <div id="transcriptBody"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+/* Generated from pcm-NG screens-all.json by gen_player_locale.js — do not hand-edit. */
+var UNIT_META = {"client_id":"itf","project":"ITF-SUPA","trade_id":"solar-pv-installation-l1","unit":"U04","unit_code":"PWR/SPV/004/L1","unit_title":"How Solar Photovoltaic Systems Dey Work","spine":"golden-42-L1 (owner directive 2026-11-17, parsed.json D6)","persona":"Kayode Alakija, Director, Special Duties, ITF","voice":"Sadaltager","tts_model":"gemini-2.5-flash-preview-tts","design_system":"ITF full-bleed cinematic training-bay chassis; dual ITF+SUPA lockup; tokens from registry/clients/itf/brand.json","authored":"2026-11-17","controlling_source":"parsed.json (IDD U04 editable master + TDS nine-field values + NOS PC extraction)"};
+var SCREENS = [{"id":"S01","n":1,"sec":"Start","secN":0,"type":"title","unit":"U04","title":"How Solar Photovoltaic Systems Dey Work","lead":"Unit 04 — PWR/SPV/004/L1 · ITF-SUPA Skill-Up Artisans","plate":"content/plates-opt/S01-title-cover.jpg","pcs":[],"doc_ref":"S01"},{"id":"S02","n":2,"sec":"Start","secN":0,"type":"video","unit":"U04","title":"Welcome from Your Master","lead":"Kayode Alakija · Director, Special Duties, ITF","narration":"Welcome, my padi. Na me be Kayode Alakija, Director of Special Duties for Industrial Training Fund. For over twenty-five years, I don work for solar sites all over Nigeria, from small rooftop jobs to full training bays. This Skill-Up Artisans course go teach you how Level 1 solar assistant dey think and work. We go identify, prepare, support, check and report. Nothing more, nothing less. Stay with me, no rush, and make we build habits wey dey keep people safe. Na that be the whole secret of this trade.","video":"content/video/s02-mentor.mp4","pose":"pose1","pcs":[],"doc_ref":"S02"},{"id":"S03","n":3,"sec":"Start","secN":0,"type":"widget","unit":"U04","title":"Wetin You Go Fit Do","lead":"Four outcomes, one safe assistant","narration":"Make I show you where we dey go. By the time this unit finish, you go define renewable energy and identify the main types. You go name the two solar technologies and explain wetin solar PV dey do for Nigeria economy and environment. You go recognise career opportunities across the solar value chain, from supply to installation to maintenance. And you go read basic solar terms like kW, kWh, MPPT, Voc and Isc for manuals and wiring diagrams. Four outcomes, four evidence routes. Nothing here na theory for theory sake. Every outcome go end with something wey assessor fit watch you do.","widget":"content/widgets/itf-lo.js","plateData":{"kind":"learning-objectives","image":"content/plates-opt/S03-learning-outcomes.jpg","lead":"Wetin you go fit do after this unit","objectives":["Define renewable energy, list the places wey dem dey use am, and identify the main types: solar PV, solar thermal, wind turbine, geothermal and biomass/biogas.","Name the two solar energy technologies, explain solar PV history and the impact wey e get for Nigeria, and match applications to the correct system purpose.","Recognise career opportunities across the solar PV value chain and explain the industry prospects and economic advantage.","List and define basic solar PV terms — kVA, kW, kWh, MPPT, Voc, Isc and common module technologies — and read them for manufacturers' manuals and wiring diagrams."]},"pcs":["1.1","1.2","1.3","1.4","1.5","1.6","1.7","2.1","2.2","2.3","2.4","3.1","3.2","3.3","3.4"],"doc_ref":"S03"},{"id":"S04","n":4,"sec":"Start","secN":0,"type":"widget","unit":"U04","title":"Your Boundary as Level 1 Assistant","lead":"Know your ground before you stand on top am","narration":"Hear me well well for this one, because e dey protect your life and your name. As Level 1 assistant, you dey observe, identify, prepare, support, record and report. You dey work under direct supervision, inside clear instruction. You no dey make live connections. You no dey diagnose fault on your own. You no dey isolate live service, approve designs, commission systems or sign off work. When anything no clear or e fall outside your instruction, you stop and report to your supervisor. I don see strong men lose fingers because dem cross this line. The boundary no be punishment. Na the fence wey dey round your future.","widget":"content/widgets/itf-conceptual.js","plateData":{"kind":"conceptual","image":"content/plates-opt/S04-unit-boundary.jpg","lead":"Your ground as Level 1 solar PV assistant","points":[{"q":"Wetin you FIT do","a":"Observe, identify, prepare, support, record and report — always under direct supervision and inside the approved instruction."},{"q":"Wetin you NO FIT do","a":"Make live connections, diagnose fault on your own, isolate live service, approve designs, commission systems or sign off work wey don complete."},{"q":"Why the boundary matter","a":"E dey protect you, your team and the public. When anything no clear or e fall outside your authority, stop and report to the supervisor. That no be weakness — na the trade."}]},"pcs":[],"doc_ref":"S04"},{"id":"S05","n":5,"sec":"Start","secN":0,"type":"video","unit":"U04","title":"How This Course Dey Run","lead":"Five sections, one job-card rhythm","narration":"Make I walk you through the rhythm of this course. We dey move in five sections. Each one go open with field context, then demonstration wey you fit watch step by step. Then real case where you must decide, workshop activity brief, visible check, and short knowledge check. Press play when you don ready for my voice. Nothing dey move until you talk am. Take each section slow. For this trade, the person wey rush na the person wey go repeat the job. Make we start.","video":"content/video/s05-mentor.mp4","pose":"pose2","pcs":[],"doc_ref":"S05"},{"id":"S06","n":6,"sec":"Section 1 — Renewable Energy and Solar Resources","secN":1,"type":"widget","unit":"U04","title":"Context — Name the Source First","lead":"Renewable energy and the solar resource wey Nigeria get","narration":"Before we touch any tool, make we settle the foundation. Renewable energy dey come from sources wey nature dey replace on its own — sun, wind, water wey dey move, heat from the earth, and plant matter. Nigeria sit close to the equator, so our sun strong and steady almost all year. Na that make solar matter for here. For this section you go define renewable energy, list where we dey use am — power generation, heating and cooling, and transportation — and identify the main types. Identification dey come first for every job. If you no fit name the source, you no fit support the work safe.","widget":"content/widgets/itf-conceptual.js","plateData":{"kind":"conceptual","image":"content/plates-opt/S06-renewable-context.jpg","lead":"Why identification dey come first","points":[{"q":"Wetin renewable energy mean","a":"Energy from sources wey nature dey replenish on its own: sunlight, wind, water wey dey move, geothermal heat and biomass. Dem no dey finish the way fuel for tank dey finish."},{"q":"Where we dey use am","a":"Three big applications: power generation, heating and cooling, and transportation. For Nigerian sites, na renewable power you go meet most — solar PV, small wind and biogas."},{"q":"The types wey you must identify","a":"Solar PV, solar thermal, wind turbine, geothermal and biomass/biogas. Nigeria strong, steady sun make solar the most common source wey you go support."}]},"pcs":["1.1","1.2","1.3"],"evidence":["SPV-L1-U04-EVID-01"],"doc_ref":"S05"},{"id":"S07","n":7,"sec":"Section 1 — Renewable Energy and Solar Resources","secN":1,"type":"widget","unit":"U04","title":"Demo — Identify the Renewable Source","lead":"Prepare, verify, identify, check, record","plate_type":"procedural","variant_hint":"T","tds":"SPV-L1-U04-TDS01","narration":"Watch the bench, my padi. The assistant go read the job card first, so the instruction clear before anything move. Then e go check each labelled source sample against the card — sun, wind, water, earth heat, plant matter. E go name the type aloud to the supervisor: solar PV, solar thermal, wind turbine, geothermal, biomass. E go check the identification against the instruction, and na only then e go record am for the evidence sheet. Five moves: prepare, verify, identify, check, record. Each step dey protect the next. Notice say e no dey guess. When label no clear, e dey stop and ask.","widget":"content/widgets/itf-demo.js","demo_brief":{"tds":"SPV-L1-U04-TDS01","pa":"SPV-L1-U04-PA01","steps":["Read the job card and confirm the instruction with the supervisor","Inspect the labelled source samples for the de-energised training bench","Name each renewable type: solar PV, solar thermal, wind turbine, geothermal, biomass/biogas","Check the identification against the job card","Record the result for the dated evidence sheet"],"teach_points":["Identification dey come before action","Label no clear = stop and ask","Record only wetin you don verify"],"safety":"De-energised samples, PPE, supervisor dey present for every step"},"pcs":["1.1","1.2","1.3"],"evidence":["SPV-L1-U04-EVID-01"],"doc_ref":"S06"},{"id":"S08","n":8,"sec":"Section 1 — Renewable Energy and Solar Resources","secN":1,"type":"widget","unit":"U04","title":"Case — The Instruction wey Conflict","lead":"CASE-01 · Construction planning meeting","narration":"Here na situation wey I don see too many times. You dey construction planning meeting. The job card talk say solar PV for the site office. But one senior worker tell you, just carry the small wind turbine instead, e faster. E be senior, so you feel pressure. Wetin you go do? Remember our rule: the instruction na the job card, no be the loudest voice. You stop, you verify the controlled instruction with your supervisor, and you report the conflict. Correct action dey protect safety and traceability. The shortcut dey create rework and risk wey nobody dey control. Choose now, and I go show you the consequence.","widget":"content/widgets/itf-case.js","interaction":"SPV-L1-U04-INT-01","case":"SPV-L1-U04-CASE-01","plateData":{"kind":"case","image":"content/plates-opt/S08-case-conflicting-instruction.jpg","lead":"The job card talk one thing; the senior worker talk another","situation":"For construction planning meeting, the approved job card specify solar PV for the site office. One senior worker tell you make you bring the small wind turbine instead because e faster. The supervisor dey at the table.","options":[{"text":"Stop, verify the job card with the supervisor, and report the instruction wey conflict.","safe":true,"why":"Correct. The controlled instruction na the job card. Verify and report dey protect safety, quality and traceability — and e keep you inside your authority."},{"text":"Follow the senior worker — e get more experience, so e must be right.","safe":false,"why":"Unsafe. Experience no dey override the approved instruction. Act on top change wey nobody verify dey create rework, risk wey nobody dey control and evidence wey no valid."},{"text":"Bring the two systems and make the supervisor sort am out for site.","safe":false,"why":"Unsafe. Improvise outside the instruction dey move materials without authority and waste controlled resources. Verify first, act second."}]},"pcs":["1.1","1.2","1.3"],"evidence":["SPV-L1-U04-EVID-01"],"doc_ref":"S07-S08"},{"id":"S09","n":9,"sec":"Section 1 — Renewable Energy and Solar Resources","secN":1,"type":"widget","unit":"U04","title":"Workshop Activity — Identify Renewable Source","lead":"PA01 · 45 minutes · EVID-01","narration":"Now the workshop brief. For this activity you go identify renewable sources for prepared training bay, under your facilitator eye. The setup don ready: approved job card, isolated services, labelled samples, PPE and evidence sheets. Your job na to confirm the instruction, prepare, do the identification, check the visible result, then record and report. Your facilitator go verify isolation and PPE, demonstrate first, then supervise your practice and ask questions. Forty-five minutes. The evidence wey you capture go feed EVID-01. Remember: stop the moment anything fall outside your authority. That rule no dey take break.","widget":"content/widgets/itf-conceptual.js","plateData":{"kind":"conceptual","image":"content/plates-opt/S09-workshop-pa01.jpg","lead":"PA01 — Renewable-energy and Solar-resource Identification","points":[{"q":"The setup","a":"Nigerian TVET solar workshop simulation: approved job card, isolated services, labelled tools and samples, PPE and evidence sheets."},{"q":"Your action","a":"Confirm the instruction, prepare, identify the sources under supervision, check the visible result, record and report. Stop outside authority."},{"q":"Facilitator and evidence","a":"The facilitator go verify isolation and PPE, demonstrate, supervise and ask questions. Capture observation notes, Q&A and the dated checklist for SPV-L1-U04-EVID-01. Duration: 45 minutes."}]},"pa":"SPV-L1-U04-PA01","pcs":["1.1","1.2","1.3"],"evidence":["SPV-L1-U04-EVID-01"],"doc_ref":"PA01"},{"id":"S10","n":10,"sec":"Section 1 — Renewable Energy and Solar Resources","secN":1,"type":"widget","unit":"U04","title":"Visual Check — Signs of Correct Identification","lead":"Task wey finish no automatically be task wey correct","narration":"Task wey finish no automatically be task wey correct. Hear that again. Before you report completion, check the visible signs. Every sample carry clear label? Your recorded identification match the job card, type for type? The bench tidy, the tools controlled, the PPE correct? If anything no match, you no dey diagnose and you no dey repair. You report the mismatch to your supervisor and make the authorised person act. Checking no be doubt. Checking na the habit wey separate assistant wey assessor trust from the one wey e must watch every minute.","widget":"content/widgets/itf-procedural.js","plateData":{"kind":"procedural","image":"content/plates-opt/S10-visual-check-id.jpg","lead":"Check these visible signs before you report","steps":["Every source sample carry clear, correct label — no faded or missing tags.","Your recorded identification match the job card, type for type.","The bench tidy: tools controlled, cables neat, PPE correct, isolation visible.","Any mismatch, report am to the supervisor — you no dey diagnose or repair am yourself."]},"pcs":["1.1","1.2","1.3"],"evidence":["SPV-L1-U04-EVID-01"],"doc_ref":"S09"},{"id":"S11","n":11,"sec":"Section 1 — Renewable Energy and Solar Resources","secN":1,"type":"widget","unit":"U04","title":"Knowledge Check — Section 1","lead":"CK-01 · Two attempts · EVID-01 route","narration":"Small check now, make we lock the section for your mind. Three questions on renewable energy: the definition, the applications, and the two solar technologies. You get two attempts. If you miss one, I go point you back to the exact idea wey you go revisit — that na remediation, no be punishment. And hear me: this check na practice. E no be your competence evidence. Your real evidence na wetin the assessor watch you do for the workshop. Answer honestly, my padi. Honest miss go teach you pass lucky guess. Make we lock this section in.","widget":"content/widgets/itf-ck.js","ck":"SPV-L1-U04-CK-01","plateData":{"kind":"ck","attempts":2,"items":[{"type":"choice","text":"Which of these na renewable energy source?","options":["Solar PV","Diesel generator","Petrol engine","Coal fire"],"answer":0,"feedback":"Solar PV dey draw from sunlight, wey nature dey replenish every day. Diesel, petrol and coal na finite fuels — once dem burn, dem don go.","pc":"1.1"},{"type":"multi","text":"Select ALL the applications of renewable energy wey the NOS name.","options":["Power generation","Heating and cooling","Transportation","Burn coal for heat"],"answer":[0,1,2],"feedback":"The NOS list three applications: power generation, heating and cooling, and transportation. Coal no be renewable.","pc":"1.2"},{"type":"choice","text":"Which pair name the two solar energy technologies?","options":["Solar PV and solar thermal","Wind turbine and geothermal","Biomass and biogas","Solar PV and diesel hybrid"],"answer":0,"feedback":"Solar PV dey turn light directly to electricity; solar thermal dey capture the sun heat. The two na solar, but dem dey do different jobs.","pc":"1.4"}]},"pcs":["1.1","1.2","1.3","1.4"],"evidence":["SPV-L1-U04-EVID-01"],"doc_ref":"S10"},{"id":"S12","n":12,"sec":"Section 2 — Solar PV Applications and System Purpose","secN":2,"type":"widget","unit":"U04","title":"Context — Two Technologies, One Sun","lead":"Solar PV vs solar thermal, and the Nigeria solar story","narration":"The sun give us two gifts, and we dey harvest dem different different. Solar PV dey turn light directly to electricity. Solar thermal dey capture the sun heat for water heating, drying and cooling. Same sun, different job — never mix dem up for job card. For Nigeria, solar PV don serve us for decades: rural power, telecom masts, water pumping, street lights. E dey create jobs, cut fuel costs, and bring power to where the grid never reach. And while e dey run, e no dey emit smoke and e no dey make noise. Na that be the economic and environmental story wey you must fit tell.","widget":"content/widgets/itf-conceptual.js","plateData":{"kind":"conceptual","image":"content/plates-opt/S12-two-technologies.jpg","lead":"Same sun, different harvest","points":[{"q":"The two solar technologies","a":"Solar PV dey convert light directly to electricity. Solar thermal dey capture heat for water heating, drying and cooling. Dem no dey interchangeable for job card."},{"q":"Solar PV for Nigeria","a":"Dem don use am for decades for rural electrification, telecom masts, water pumping and street lighting — dey bring power to where the grid never reach."},{"q":"Economic and environmental impact","a":"Solar PV dey create jobs across the value chain, cut fuel spending, and expand energy access. When e dey operate, e no dey produce emissions and no noise — clean power wey dey protect health and property."}]},"pcs":["1.4","1.5","1.6","1.7"],"evidence":["SPV-L1-U04-EVID-02"],"doc_ref":"S11"},{"id":"S13","n":13,"sec":"Section 2 — Solar PV Applications and System Purpose","secN":2,"type":"widget","unit":"U04","title":"Demo — Match the Application to the System","lead":"Purpose before parts","plate_type":"procedural","variant_hint":"T","tds":"SPV-L1-U04-TDS02","narration":"Watch how the assistant dey match purpose to system. E go read the job card: the client need hot water for hostel, no be electricity. For the bench, two labelled samples dey — PV module and thermal collector. E go name each technology, then match the application to the correct one. Hot water mean thermal. Electricity mean PV. E go check the match against the card, confirm with the supervisor, and record am. See the discipline: e no dey ever make part commot for bench until the purpose don settle. Wrong technology for job na waste wey you no fit undo.","widget":"content/widgets/itf-demo.js","demo_brief":{"tds":"SPV-L1-U04-TDS02","pa":"SPV-L1-U04-PA02","steps":["Read the job card and state the client purpose","Inspect the labelled PV module and thermal collector samples","Name each technology and im job: light to electricity vs heat capture","Match each application card to the correct technology","Check the match against the card, confirm with supervisor, record"],"teach_points":["Purpose dey decide technology","PV = electricity; thermal = heat","Never interchange for job card"],"safety":"De-energised samples, PPE, supervisor dey present"},"pcs":["1.4","1.5","1.6","1.7"],"evidence":["SPV-L1-U04-EVID-02"],"doc_ref":"S12"},{"id":"S14","n":14,"sec":"Section 2 — Solar PV Applications and System Purpose","secN":2,"type":"widget","unit":"U04","title":"Case — The Unsafe Shortcut","lead":"CASE-02 · Materials staging area","narration":"For the materials staging area, you meet PV modules and thermal collectors wey dem stack together, labels face the wall. One worker talk, carry any of dem, the two dey use sun, so na the same thing. You know better now. Dem no be the same. The shortcut here na to move material wey nobody verify to satisfy instruction wey dey hurry. Your move: identify the deviation, keep the material controlled, and report to the supervisor so dem go verify labels and quantities before anything move. Correct action dey protect quality and traceability. The shortcut dey create rework, risk wey nobody dey control and evidence wey no valid. Choose, my padi.","widget":"content/widgets/itf-case.js","case":"SPV-L1-U04-CASE-02","plateData":{"kind":"case","image":"content/plates-opt/S14-case-unsafe-shortcut.jpg","lead":"Mixed stock, hidden labels, instruction wey dey hurry","situation":"For the materials staging area, PV modules and solar thermal collectors dey stack together with labels wey face the wall. One worker tell you make you carry any of dem go the bay because 'the two dey use sun'. The job card specify PV modules only.","options":[{"text":"Identify the deviation, keep the stock controlled, and report so dem go verify labels and quantities before movement.","safe":true,"why":"Correct. You spot the risk, keep people and property safe, and report inside your authority. Material wey dem verify dey protect quality and evidence."},{"text":"Carry the top items quick — the sun na the same, so the parts must be the same.","safe":false,"why":"Unsafe. PV and thermal dey do different jobs. Move material wey nobody verify dey create rework, risk wey nobody dey control and evidence wey no valid."},{"text":"Turn the labels yourself, decide which is which, and move wetin look right.","safe":false,"why":"Outside authority. Identification against the job card na supervised verification step, no be solo judgement call. Report and make the authorised person verify."}]},"pcs":["1.4","1.5","1.6","1.7"],"evidence":["SPV-L1-U04-EVID-02"],"doc_ref":"S13"},{"id":"S15","n":15,"sec":"Section 2 — Solar PV Applications and System Purpose","secN":2,"type":"widget","unit":"U04","title":"Workshop Activity — Application and System Purpose","lead":"PA02 · 45 minutes · EVID-02","narration":"Workshop brief two. Here you go exercise application and system purpose for the prepared bay. Job card, isolated services, labelled PV and thermal samples, PPE, evidence sheets — all set. You go confirm the instruction, prepare, match applications to technologies under supervision, check the visible result, then record and report. Your facilitator go demonstrate first, supervise your practice, question your reasoning, and authenticate the evidence. Forty-five minutes, dey feed EVID-02. If purpose no clear, stop and ask. Question wey you ask early dey cheaper pass system wey dem install wrong. Na that be the whole lesson here.","widget":"content/widgets/itf-conceptual.js","plateData":{"kind":"conceptual","image":"content/plates-opt/S15-workshop-pa02.jpg","lead":"PA02 — Solar PV Application and System-purpose Exercise","points":[{"q":"The setup","a":"Nigerian TVET solar workshop simulation: approved job card, isolated services, labelled PV and thermal samples, PPE and evidence sheets."},{"q":"Your action","a":"Confirm the instruction, prepare, match applications to the correct technology under supervision, check the visible result, record and report."},{"q":"Facilitator and evidence","a":"The facilitator go verify isolation and PPE, demonstrate, supervise and ask questions. Capture observation notes, Q&A and the dated work product for SPV-L1-U04-EVID-02. Duration: 45 minutes."}]},"pa":"SPV-L1-U04-PA02","pcs":["1.4","1.5","1.6","1.7"],"evidence":["SPV-L1-U04-EVID-02"],"doc_ref":"PA02"},{"id":"S16","n":16,"sec":"Section 2 — Solar PV Applications and System Purpose","secN":2,"type":"widget","unit":"U04","title":"Visual Check — Classify the Application","lead":"INT-02 · Tap assign each job to im technology","narration":"Now your eyes go do the work. For the board, six real jobs dey wey you go meet for Nigeria: clinic rooftop power, hostel hot water, street light, crop dryer, borehole pump, solar chiller. Tap each job, then tap the technology wey dey serve am — solar PV or solar thermal. Remember the rule: electricity mean PV, heat mean thermal. After each assignment I go tell you why, so the reasoning go stay with you, no be just the answer. This na the visible check for this section. Classify all six correct and you don prove say you fit read purpose before parts.","widget":"content/widgets/itf-classify.js","interaction":"SPV-L1-U04-INT-02","plateData":{"kind":"classify","image":"content/plates-opt/S16-classify-applications.jpg","lead":"Electricity mean PV. Heat mean thermal.","bins":[{"id":"pv","label":"Solar PV"},{"id":"thermal","label":"Solar Thermal"}],"items":[{"text":"Rooftop electricity for clinic","bin":"pv","why":"The clinic need electric power — light to electricity na solar PV job."},{"text":"Hot water for hostel","bin":"thermal","why":"Hot water na heat capture — solar thermal, no be PV."},{"text":"Solar street light","bin":"pv","why":"The lamp dey run on electricity wey dem store from PV module."},{"text":"Solar crop dryer","bin":"thermal","why":"Drying dey use the sun heat directly — na thermal application."},{"text":"Solar-powered borehole pump","bin":"pv","why":"The pump motor dey run on PV electricity."},{"text":"Solar absorption chiller","bin":"thermal","why":"Absorption cooling dey driven by captured heat — na thermal technology."}]},"pcs":["1.4","1.5","1.6","1.7"],"evidence":["SPV-L1-U04-EVID-02"],"doc_ref":"S14-S15"},{"id":"S17","n":17,"sec":"Section 2 — Solar PV Applications and System Purpose","secN":2,"type":"widget","unit":"U04","title":"Knowledge Check — Section 2","lead":"CK-02 · Two attempts · EVID-02 route","narration":"Checkpoint two. Four questions on the two technologies, Nigeria solar story, and the economic and environmental impact. Two attempts, and any miss go send you back to the exact idea, no be the whole section. This na practice for your head; your hands go prove competence for the workshop. Think like assistant for real bay: wetin the client need, which technology dey serve am, and wetin solar dey give Nigeria in return? Answer plain and honest. Na so knowledge dey become habit. No rush, my padi, and answer like professional.","widget":"content/widgets/itf-ck.js","ck":"SPV-L1-U04-CK-02","plateData":{"kind":"ck","attempts":2,"items":[{"type":"choice","text":"Client want hot water for hostel. Which technology dey serve this purpose?","options":["Solar thermal","Solar PV","Wind turbine","Biomass digester"],"answer":0,"feedback":"Hot water na heat capture — solar thermal. PV go give electricity, no be direct heat.","pc":"1.4"},{"type":"multi","text":"Select ALL the ways wey dem don use solar PV for Nigeria.","options":["Rural electrification","Telecom masts","Water pumping","Street lighting","Coal mining"],"answer":[0,1,2,3],"feedback":"Solar PV don serve Nigeria for rural power, telecoms, water pumping and street lighting for decades. Coal mining no be solar application.","pc":"1.5"},{"type":"choice","text":"Which one na economic advantage of solar PV systems?","options":["Dem dey create jobs and cut fuel spending","Dem need daily fuel deliveries","Dem only dey work for cities","Dem replace the need for supervision"],"answer":0,"feedback":"Solar PV dey create jobs across the value chain and cut fuel costs while e dey expand energy access. E no need fuel deliveries at all.","pc":"1.6"},{"type":"choice","text":"Wetin be true about solar PV while e dey operate?","options":["E no dey produce emissions and no noise","E dey release smoke like generator","E noisy enough to need ear protection","E dey burn fuel quiet"],"answer":0,"feedback":"When e dey operate, PV no dey emit anything and no dey make noise — na im environmental gift. No fuel, no smoke, no sound.","pc":"1.7"}]},"pcs":["1.4","1.5","1.6","1.7"],"evidence":["SPV-L1-U04-EVID-02"],"doc_ref":"S16"},{"id":"S18","n":18,"sec":"Section 3 — Solar PV Career Value Chain","secN":3,"type":"widget","unit":"U04","title":"Context — Where You Fit for the Chain","lead":"Careers from supply to maintenance","narration":"Make I show you the road wey dey your front. Solar PV no be one job — na chain. Dem dey manufacture and supply components, sell and distribute, design into systems, install, then maintain for years. Every link need people: storekeepers, sales technicians, design assistants, installers, maintenance crews, trainers. You dey enter at the assistant link, and that na strong place to start. Nigeria off-grid market dey keep grow, so the chain dey keep lengthen. I start by carrying tools like you. Today I dey train the people wey carry them. The chain get room for anybody wey willing to learn am proper.","widget":"content/widgets/itf-conceptual.js","plateData":{"kind":"conceptual","image":"content/plates-opt/S18-career-chain.jpg","lead":"One industry, many roles","points":[{"q":"The value chain","a":"Component supply, sales and distribution, system design, installation, and operation & maintenance. Every link dey employ people with different skills."},{"q":"Careers wey you fit grow into","a":"Installation assistant today; installer, maintenance technician, sales or stores technician, design support, and trainer tomorrow. The chain dey reward proven, safe workers."},{"q":"Prospects and economic advantage","a":"Nigeria growing off-grid and backup-power demand dey keep expand the industry. Solar dey cut fuel spending, create local jobs, and keep energy money inside the community."}]},"pcs":["2.1","2.2","2.3","2.4"],"evidence":["SPV-L1-U04-EVID-03"],"doc_ref":"S17"},{"id":"S19","n":19,"sec":"Section 3 — Solar PV Career Value Chain","secN":3,"type":"widget","unit":"U04","title":"Demo — Map the Role to the Chain","lead":"Every role get place and boundary","plate_type":"procedural","variant_hint":"S","tds":"SPV-L1-U04-TDS03","narration":"Watch the training bay. The supervisor go lay five station cards along the bench: supply, distribution, design, installation, maintenance. The assistant go read the job card, then walk the chain. For each station e go name the role wey dey work there and wetin that role fit and no fit do. Storekeeper dey check stock; installer dey mount and connect under authority; maintenance crew dey test and service. E go match each role card to im station, check the map against the instruction, and record am. Notice: e no dey ever claim role wey pass im level. Knowing your place for the chain na how you dey grow through am.","widget":"content/widgets/itf-demo.js","demo_brief":{"tds":"SPV-L1-U04-TDS03","pa":"SPV-L1-U04-PA03","steps":["Read the job card and confirm the mapping task","Walk the five stations: supply, distribution, design, installation, maintenance","Name the role for each station and im authority boundary","Match each role card to im station","Check the map against the instruction and record"],"teach_points":["Every link dey employ people","Roles carry authority boundaries","Growth dey follow proven safe work"],"safety":"De-energised bay, PPE, supervisor dey present"},"pcs":["2.1","2.2","2.3","2.4"],"evidence":["SPV-L1-U04-EVID-03"],"doc_ref":"S18"},{"id":"S20","n":20,"sec":"Section 3 — Solar PV Career Value Chain","secN":3,"type":"widget","unit":"U04","title":"Case — The Tool Deviation","lead":"CASE-03 · Isolated solar PV training bay","narration":"For the isolated training bay, the job card specify MC4 connectors and the correct crimping tool. One colleague offer you twisted wire joint instead. E go hold, e talk, why waste time dey find the crimper? You know the answer. The specified method dey exist because twisted joints dey fail, heat up and cause fires. Your move na to follow the specified method, and ask for guidance when the tool no dey — no be to improvise. Report the shortage, keep the bay safe, and wait for the right tool. Correct action dey protect quality and traceability. The shortcut dey create rework and risk wey nobody dey control. Choose.","widget":"content/widgets/itf-case.js","case":"SPV-L1-U04-CASE-03","plateData":{"kind":"case","image":"content/plates-opt/S20-case-tool-deviation.jpg","lead":"The right connector dey specified; the wrong shortcut dey offered","situation":"The job card for the isolated training bay specify MC4 connectors with the correct crimping tool. The crimper no dey inside the kit. One colleague offer twisted wire joint, talk say e go hold and save time.","options":[{"text":"Follow the specified method: report the missing crimper, ask for guidance, and wait for the right tool.","safe":true,"why":"Correct. You follow the method, ask for guidance inside your authority, and keep the work safe and traceable."},{"text":"Make the twisted joint — e dey hold, and the bay don isolated anyway.","safe":false,"why":"Unsafe. Twisted joints dey heat up and fail. Isolation today no dey make bad joint safe tomorrow. Improvisation na rejected footage for this trade."},{"text":"Use the twisted joint now and note am for the supervisor to fix later.","safe":false,"why":"Unsafe. Install deviation wey you know and report later still dey create risk wey nobody dey control and evidence wey no valid. Stop before the deviation, no be after."}]},"pcs":["2.1","2.2","2.3","2.4"],"evidence":["SPV-L1-U04-EVID-03"],"doc_ref":"S19"},{"id":"S21","n":21,"sec":"Section 3 — Solar PV Career Value Chain","secN":3,"type":"widget","unit":"U04","title":"Workshop Activity — Build the Value Chain","lead":"PA03 + INT-03 · Tap the stages into order","narration":"Workshop brief three, with practice wey dem build in. For the board, five value-chain stages dey scatter. Tap dem into the correct order, from component supply to operation and maintenance. The order matter because each stage dey hand work to the next — bad handover upstream go become fault downstream. After you build the chain, the workshop activity itself: map roles to stations for the prepared bay under supervision, check the visible result, record and report. Forty-five minutes, dey feed EVID-03. Build the chain here first, so your hands don already know the road.","widget":"content/widgets/itf-sequence.js","interaction":"SPV-L1-U04-INT-03","pa":"SPV-L1-U04-PA03","plateData":{"kind":"sequence","image":"content/plates-opt/S21-sequence-value-chain.jpg","lead":"Tap the stages into the order wey work dey flow","items":["Component supply","Sales and distribution","System design","Installation","Operation and maintenance"],"answer":[0,1,2,3,4],"feedback":"Correct flow: dem dey supply components, sell and distribute, design into system, install, then operate and maintain. Each stage dey hand verified work to the next.","workshop":{"pa":"SPV-L1-U04-PA03","duration":"45 minutes","evidence":"SPV-L1-U04-EVID-03","action":"Map roles to stations for the prepared bay under supervision, check the visible result, record and report."}},"pcs":["2.1","2.2","2.3","2.4"],"evidence":["SPV-L1-U04-EVID-03"],"doc_ref":"S20-S21"},{"id":"S22","n":22,"sec":"Section 3 — Solar PV Career Value Chain","secN":3,"type":"video","unit":"U04","title":"Mentor Feedback — Growing Through the Chain","lead":"A word from the field","narration":"Make I tell you wetin I don see with my own eyes. Boys wey start as assistants, dey carry panels and hold ladders, na lead installers and trainers now. Wetin change? No be luck. Dem keep the boundary, ask questions, record their work honest, and never make pride push dem pass their authority. The solar chain for Nigeria still dey grow. Room dey for you. But the industry dey promote the worker wey e fit trust, no be the worker wey dey guess. Be that trusted worker, my padi. Na that be the road.","video":"content/video/s22-mentor.mp4","pose":"pose3","pcs":["2.1","2.2","2.3","2.4"],"doc_ref":"S22"},{"id":"S23","n":23,"sec":"Section 3 — Solar PV Career Value Chain","secN":3,"type":"widget","unit":"U04","title":"Knowledge Check — Section 3","lead":"CK-03 · Two attempts · EVID-03 route","narration":"Checkpoint three. Four questions on the value chain, the careers inside am, the industry prospects, and im economic advantage. Two attempts as always. If you miss, revisit the exact idea and come back stronger. Remember wetin this section dey really teach: you no just dey learn parts and wires. You dey learn where you stand for industry, and how to move up am safe. The assessor go watch for that understanding for the workshop. Answer now, and make we see wetin remain for your head. The chain get room for you, my padi.","widget":"content/widgets/itf-ck.js","ck":"SPV-L1-U04-CK-03","plateData":{"kind":"ck","attempts":2,"items":[{"type":"sequence","text":"Tap the value-chain stages into the order wey work dey flow.","items":["Installation","Component supply","Operation and maintenance","Sales and distribution","System design"],"answer":[1,3,4,0,2],"feedback":"Supply first, then sales and distribution, design, installation, and finally operation and maintenance.","pc":"2.1"},{"type":"choice","text":"Which role belong to the installation stage of the chain?","options":["Installer wey dey mount and connect modules under authority","Storekeeper wey dey receive component stock","Sales technician wey dey quote system","Designer wey dey size the array"],"answer":0,"feedback":"The installer dey work at the installation stage. Stores, sales and design dey sit at other links of the chain.","pc":"2.2"},{"type":"choice","text":"Why career prospects for Nigeria solar industry strong?","options":["Growing off-grid and backup-power demand dey keep expand the industry","Solar replace every other trade","The grid don reach every village","Fuel dey become free"],"answer":0,"feedback":"Nigeria off-grid and backup-power demand dey keep grow, so the value chain dey keep add roles.","pc":"2.3"},{"type":"multi","text":"Select ALL the economic advantages of solar PV systems.","options":["E dey create local jobs","E dey cut fuel spending","E dey keep energy money for the community","E need daily diesel delivery"],"answer":[0,1,2],"feedback":"Solar dey create jobs, cut fuel costs and keep energy spending local. E no need diesel deliveries.","pc":"2.4"}]},"pcs":["2.1","2.2","2.3","2.4"],"evidence":["SPV-L1-U04-EVID-03"],"doc_ref":"S22"},{"id":"S24","n":24,"sec":"Section 4 — Basic Solar PV Terms","secN":4,"type":"widget","unit":"U04","title":"Context — The Language of the Nameplate","lead":"kW, kWh, kVA, MPPT, Voc, Isc","narration":"Every trade get im language, and solar no different. Hear the basics once, proper. kW na power — the rate of doing work, like the size of tap. kWh na energy — power multiplied by time, like the water wey actually fill the tank. kVA na apparent power, wetin the inverter must carry. MPPT na the tracking method wey dey squeeze the most power from module. Voc na open-circuit voltage; Isc na short-circuit current. And modules dey come in monocrystalline, polycrystalline and thin-film technologies. These words dey live for nameplates and for manuals. Learn dem here, and the workshop go speak to you clear.","widget":"content/widgets/itf-conceptual.js","plateData":{"kind":"conceptual","image":"content/plates-opt/S24-terminology-context.jpg","lead":"The words wey you go meet for every nameplate","points":[{"q":"Power and energy","a":"kW na power — the rate of work. kWh na energy — power times time. kVA na apparent power, the total load wey inverter must carry."},{"q":"Module and controller terms","a":"Voc na open-circuit voltage; Isc na short-circuit current. MPPT (maximum power point tracking) na the method wey dey extract the most power from module. Module technologies: monocrystalline, polycrystalline, thin-film."},{"q":"Why the words matter","a":"Manufacturers' manuals and wiring diagrams dey written in these terms. Misread one rating and you go mis-size whole system. Terminology na safety skill, no be vocabulary for show."}]},"pcs":["3.1","3.2","3.3","3.4"],"evidence":["SPV-L1-U04-EVID-04"],"doc_ref":"S23"},{"id":"S25","n":25,"sec":"Section 4 — Basic Solar PV Terms","secN":4,"type":"widget","unit":"U04","title":"Demo — Read the Nameplate","lead":"The training bay dey speak in ratings","plate_type":"procedural","variant_hint":"P","tds":"SPV-L1-U04-TDS04","narration":"Now we go read the bay itself. This na our training bay — the MPPT charge controller, the hybrid inverter, the battery bank. The assistant go read the job card, then move to each nameplate. Sixty amps for the controller. Five kilowatts for the inverter. Twelve volts, two hundred amp-hours for each battery. E go say each rating aloud, name the term wey e belong to, and check am against the manual excerpt for the bench. Na only then e go record. Nameplate na promise from the manufacturer. Your job na to read that promise exact, never approximately.","widget":"content/widgets/itf-demo.js","demo_brief":{"tds":"SPV-L1-U04-TDS04","pa":"SPV-L1-U04-PA04","steps":["Read the job card and confirm the reading task","Locate each nameplate: MPPT controller, hybrid inverter, battery bank","Read each rating aloud: 60 A, 5 kW, 12 V 200 Ah","Match each rating to im term using the manual excerpt","Check against the job card and record for the evidence sheet"],"teach_points":["Read exact, never approximately","Nameplate ratings na manufacturer promises","Manual excerpt dey verify the term"],"safety":"De-energised bay, PPE, supervisor dey present","photo_anchor":"Owner-approved training-bay setting from brand/poses (labelled MPPT 60A controller, 5 kW hybrid inverter, 12V 200Ah battery bank)"},"pcs":["3.1","3.2","3.3","3.4"],"evidence":["SPV-L1-U04-EVID-04"],"doc_ref":"S24"},{"id":"S26","n":26,"sec":"Section 4 — Basic Solar PV Terms","secN":4,"type":"widget","unit":"U04","title":"Case — The Unexpected Result","lead":"CASE-04 · Client-facing site coordination point","narration":"For the site coordination point, the client dey wait. You check the inverter nameplate: five kW. But the client document talk five kVA. One colleague wave am away — same thing, write am down and move on. E no be the same thing, and you know am now. kW and kVA dey measure different quantities. This na unexpected result, and your duty clear: record the evidence exact as you find am, and report the mismatch to the supervisor. No reconcile am yourself, and no sign anything. Correct action dey protect traceability and the client trust. The shortcut dey create evidence wey no valid. Choose.","widget":"content/widgets/itf-case.js","case":"SPV-L1-U04-CASE-04","plateData":{"kind":"case","image":"content/plates-opt/S26-case-unexpected-result.jpg","lead":"The nameplate and the client document disagree","situation":"For the client-facing coordination point, the inverter nameplate read 5 kW while the client document state 5 kVA. One colleague talk say dem be the same and urge you to record am and move on. The supervisor dey reachable by phone.","options":[{"text":"Record the mismatch exact as you find am and report am to the supervisor before anything sign.","safe":true,"why":"Correct. You record truthful evidence and report beyond your authority. kW and kVA na different quantities; na only the authorised person fit reconcile dem."},{"text":"Write 5 kVA to match the client document — the client must be right.","safe":false,"why":"Unsafe. Record wetin you no observe dey falsify evidence. The nameplate na the physical truth; the mismatch must report, no be smooth over."},{"text":"Average the two values and record 5 — e go satisfy both papers.","safe":false,"why":"Unsafe. Invent value na fabrication. Evidence must show wetin dem actually find, with the discrepancy reported through the proper route."}]},"pcs":["3.1","3.2","3.3","3.4"],"evidence":["SPV-L1-U04-EVID-04"],"doc_ref":"S25"},{"id":"S27","n":27,"sec":"Section 4 — Basic Solar PV Terms","secN":4,"type":"widget","unit":"U04","title":"Workshop Activity — Terminology and Symbol Practice","lead":"PA04 · 45 minutes · EVID-04","narration":"Workshop brief four. Here you go practise terminology and symbols for real nameplates and manual excerpts. The bay don prepared: job card, isolated services, labelled components, PPE, evidence sheets. You go confirm the instruction, read and define the terms under supervision, match symbols to their meanings, check the visible result, then record and report. Your facilitator go demonstrate the reading method, supervise your practice, and question you on each term. Forty-five minutes, dey feed EVID-04. Read exact. For this trade, approximately na another word for wrong. Your assessor go thank you for am one day.","widget":"content/widgets/itf-conceptual.js","plateData":{"kind":"conceptual","image":"content/plates-opt/S27-workshop-pa04.jpg","lead":"PA04 — Basic Solar PV Terminology and Symbol Practice","points":[{"q":"The setup","a":"Nigerian TVET solar workshop simulation: approved job card, isolated services, labelled components with nameplates, manual excerpts, PPE and evidence sheets."},{"q":"Your action","a":"Confirm the instruction, read and define terms under supervision, match symbols to meanings, check the visible result, record and report."},{"q":"Facilitator and evidence","a":"The facilitator go verify isolation and PPE, demonstrate, supervise and ask questions. Capture observation notes, Q&A and the dated work product for SPV-L1-U04-EVID-04. Duration: 45 minutes."}]},"pa":"SPV-L1-U04-PA04","pcs":["3.1","3.2","3.3","3.4"],"evidence":["SPV-L1-U04-EVID-04"],"doc_ref":"PA04"},{"id":"S28","n":28,"sec":"Section 4 — Basic Solar PV Terms","secN":4,"type":"widget","unit":"U04","title":"Visual Check — Inspect the Nameplate","lead":"INT-04 · Tap the field wey each question dey ask for","narration":"Eyes for the nameplate, my padi. I go ask for rating, and you go tap the exact field for the module label wey answer am. Open-circuit voltage. Short-circuit current. Maximum power. The tracking method for the controller label. Each tap na decision, and I go tell you why the field right or wrong. This na how assessor go test you for the workshop: no be reciting definitions, but finding the truth for the label quick and correct. No rush. Careful read dey beat fast guess every single time.","widget":"content/widgets/itf-hotspot.js","interaction":"SPV-L1-U04-INT-04","plateData":{"kind":"hotspot","image":"content/plates-opt/S28-nameplate-inspection.jpg","lead":"Tap the field wey answer each question","spots":[{"id":"voc","x":8,"y":18,"w":38,"h":16,"label":"Voc 49.5 V","why":"Voc na open-circuit voltage — the module voltage when no load dey connected."},{"id":"isc","x":8,"y":40,"w":38,"h":16,"label":"Isc 13.9 A","why":"Isc na short-circuit current — the current when dem join the terminals with no load."},{"id":"pmax","x":54,"y":18,"w":38,"h":16,"label":"Pmax 550 W","why":"Pmax na the maximum power wey the module dey deliver at im maximum power point."},{"id":"mppt","x":54,"y":40,"w":38,"h":16,"label":"MPPT 60 A","why":"MPPT na the tracking method; the controller label show im rated current."}],"tasks":[{"ask":"Tap the open-circuit voltage.","spot":"voc"},{"ask":"Tap the short-circuit current.","spot":"isc"},{"ask":"Tap the maximum power rating.","spot":"pmax"},{"ask":"Tap the controller tracking-method label.","spot":"mppt"}]},"pcs":["3.1","3.2","3.3","3.4"],"evidence":["SPV-L1-U04-EVID-04"],"doc_ref":"S26-S27"},{"id":"S29","n":29,"sec":"Section 4 — Basic Solar PV Terms","secN":4,"type":"widget","unit":"U04","title":"Knowledge Check — Section 4","lead":"CK-04 · Two attempts · EVID-04 route","narration":"Checkpoint four, the language check. Four questions: listing the basic terms, defining dem, reading dem for manufacturer manual, and using dem for wiring diagram. Two attempts. If term slip, revisit im definition and return. These words na the tools wey you no fit carry for toolbox, but you go use dem every day of your solar life. The assessor go point at nameplate and ask you to read am. After this checkpoint, you suppose fit answer without fear. Make we see. The words na your tools now.","widget":"content/widgets/itf-ck.js","ck":"SPV-L1-U04-CK-04","plateData":{"kind":"ck","attempts":2,"items":[{"type":"multi","text":"Select ALL the basic solar PV terms wey the NOS name.","options":["kVA","kW","kWh","MPPT","Voc","Isc","RPM"],"answer":[0,1,2,3,4,5],"feedback":"The NOS list kVA, kW, kWh, MPPT, Voc and Isc, plus common module technologies. RPM na engine term, no be PV rating.","pc":"3.1"},{"type":"choice","text":"Wetin kWh dey measure?","options":["Energy — power multiplied by time","Power — the rate of work","Voltage at open circuit","Current at short circuit"],"answer":0,"feedback":"kWh na energy: one kilowatt sustained for one hour. kW na the rate; kWh na the quantity delivered.","pc":"3.2"},{"type":"choice","text":"For manufacturer manual, Voc dey tell you…","options":["the module voltage when no load dey connected","the module current under full load","the battery capacity","the inverter efficiency"],"answer":0,"feedback":"Voc na open-circuit voltage — dem measure am when nothing dey draw current. Na the highest voltage wey the module dey present.","pc":"3.3"},{"type":"choice","text":"Why terminology matter when you dey read wiring diagram?","options":["Diagram symbols and ratings dey written in these terms, so misread one go mis-size the system","Diagrams dey use only pictures, no terms","Terms na optional decorations","Na only engineers need the terms"],"answer":0,"feedback":"Wiring diagrams dey label every rating and symbol in PV terms. Misread Voc or Isc and you go mis-size protection and conductors — na safety issue, no be spelling issue.","pc":"3.4"}]},"pcs":["3.1","3.2","3.3","3.4"],"evidence":["SPV-L1-U04-EVID-04"],"doc_ref":"S28"},{"id":"S30","n":30,"sec":"Section 5 — Integration and Handover","secN":5,"type":"widget","unit":"U04","title":"Context — Bring the Parts Together","lead":"One rule dey run through the whole unit","narration":"We don walk four sections, and now we go bind dem into one habit. Identify first. Check the instruction. Prepare safe. Act only inside your assistant role. Report anything wey no clear. That single rule run through renewable identification, application matching, the career chain, and the nameplate language. For this final section you go practise the handover — the moment where your work become somebody else responsibility. Good handover dey truthful, complete and dated. E dey tell the next person exact wetin dem do, wetin dem check, and wetin remain. Na so trust dey move down the chain.","widget":"content/widgets/itf-conceptual.js","plateData":{"kind":"conceptual","image":"content/plates-opt/S30-integration-context.jpg","lead":"The unit master rule","points":[{"q":"One rule, four sections","a":"Identify first, check the instruction, prepare safe, act only within the assigned assistant role, and report anything wey no clear."},{"q":"Wetin handover be","a":"The moment your work become another person responsibility. E must truthful, complete and dated — wetin dem do, wetin dem check, wetin remain."},{"q":"Why integration matter","a":"The assessor no dey test isolated facts. E dey watch the whole habit run end to end: identify, prepare, support, check, record, report."}]},"pcs":["1.1","1.2","1.3","1.4","1.5","1.6","1.7","2.1","2.2","2.3","2.4","3.1","3.2","3.3","3.4"],"evidence":["SPV-L1-U04-EVID-01","SPV-L1-U04-EVID-02","SPV-L1-U04-EVID-03","SPV-L1-U04-EVID-04"],"doc_ref":"S29"},{"id":"S31","n":31,"sec":"Section 5 — Integration and Handover","secN":5,"type":"widget","unit":"U04","title":"Demo — Complete the Handover","lead":"Check, record, report, hand over","plate_type":"procedural","variant_hint":"S","tds":null,"narration":"Watch the handover station. The assistant go finish im support task, then run the visible check: labels correct, bench tidy, tools accounted for, isolation still dey shown. E go open the evidence sheet and record wetin e do, the instruction wey e follow, and the result wey e check. E go date am and sign im name — no be the supervisor own. Then e go call the supervisor, report aloud, and hand over the sheet. Where something remain open, e go talk am plain. No hidden gaps. The supervisor go review and acknowledge. Na that be complete handover: truthful, visible, and traceable from first step to last.","widget":"content/widgets/itf-demo.js","demo_brief":{"source":"IDD integration band + CASE-05 (no fifth TDS exists; D1/D6)","steps":["Run the visible check: labels, bench, tools, isolation status","Record wetin dem do, the instruction wey dem follow, and the checked result","Date and sign the evidence sheet as the assistant","Report aloud to the supervisor, state anything wey still open","Hand over the sheet; supervisor go review and acknowledge"],"teach_points":["Truthful, complete, dated","Open items dem dey state, never hidden","Assistant dey sign as assistant — never for the supervisor"],"safety":"De-energised bay, PPE, supervisor dey present for handover"},"pcs":["1.1","1.2","1.3","3.1","3.2"],"evidence":["SPV-L1-U04-EVID-01","SPV-L1-U04-EVID-04"],"doc_ref":"S29-S30"},{"id":"S32","n":32,"sec":"Section 5 — Integration and Handover","secN":5,"type":"widget","unit":"U04","title":"Case — The Incomplete Handover","lead":"CASE-05 · Handover and evidence-review station","narration":"For the evidence-review station, your colleague handover sheet almost complete. Almost. The date no dey, and the PC link column empty. E talk, submit am like that, the assessor go understand. You don learn better. Evidence wey no get date and PC link no fit verify, and evidence wey no fit verify na invalid evidence. Your move: complete the visible check and the handover report proper — date am, fill the PC link, state wetin remain open — before anything submit. Correct action dey protect traceability and programme continuity. The shortcut dey create evidence wey no valid. Choose, my padi.","widget":"content/widgets/itf-case.js","case":"SPV-L1-U04-CASE-05","plateData":{"kind":"case","image":"content/plates-opt/S32-case-incomplete-handover.jpg","lead":"Sheet wey almost complete na incomplete sheet","situation":"For the handover and evidence-review station, one colleague sheet no get the date and the PC link column. E urge you to submit am as-e be because the assessor go understand. Submission go close in ten minutes.","options":[{"text":"Complete the visible check and handover report: add the date, fill the PC link, state open items, then submit.","safe":true,"why":"Correct. You complete the check and the report inside your role. Dated, PC-linked evidence dey verifiable — na that make am valid."},{"text":"Submit as-e be — the assessor know say dem do the work today.","safe":false,"why":"Invalid evidence. Without date and PC link the assessor no fit verify authenticity or coverage. Assumed knowledge no be evidence."},{"text":"Fill yesterday date from memory so the sheet go look complete.","safe":false,"why":"Fabrication. Guessed date dey falsify the record. Evidence must truthful and current — report the gap instead of inventing value."}]},"pcs":["1.1","1.2","1.3"],"evidence":["SPV-L1-U04-EVID-01"],"doc_ref":"S29"},{"id":"S33","n":33,"sec":"Section 5 — Integration and Handover","secN":5,"type":"widget","unit":"U04","title":"Workshop Activity — Integrated Readiness","lead":"All four activities, one prepared assistant","narration":"This na the readiness brief for the whole workshop day. Four activities dey wait for you: source identification, application matching, value-chain mapping, and terminology practice. Each dey run forty-five minutes under direct supervision, each dey feed im own evidence route. Before you start any of dem, confirm five things: the instruction clear, the bay isolated and safe, your PPE correct, the tools and materials match the job card, and your evidence sheet ready. If any of the five fail, you stop and report. Begin only when everything ready. That sentence na the difference between professional and guesser.","widget":"content/widgets/itf-conceptual.js","plateData":{"kind":"conceptual","image":"content/plates-opt/S33-integrated-readiness.jpg","lead":"PA01–PA04 · 45 minutes each · four evidence routes","points":[{"q":"The four activities","a":"PA01 source identification (EVID-01), PA02 application and purpose (EVID-02), PA03 value-chain mapping (EVID-03), PA04 terminology and symbols (EVID-04)."},{"q":"The five readiness checks","a":"Instruction clear; bay isolated and safe; PPE correct; tools and materials match the job card; evidence sheet ready. Any failure = stop and report."},{"q":"The boundary dey hold all day","a":"No live connections, no independent diagnosis, no sign-off. Every activity dey stay inside the Level 1 assistant role under direct supervision."}]},"pa":"SPV-L1-U04-PA01","pcs":["1.1","1.2","1.3","1.4","1.5","1.6","1.7","2.1","2.2","2.3","2.4","3.1","3.2","3.3","3.4"],"evidence":["SPV-L1-U04-EVID-01","SPV-L1-U04-EVID-02","SPV-L1-U04-EVID-03","SPV-L1-U04-EVID-04"],"doc_ref":"S30"},{"id":"S34","n":34,"sec":"Section 5 — Integration and Handover","secN":5,"type":"widget","unit":"U04","title":"Visual Check — The Handover Report","lead":"Truthful, complete, dated, verifiable","narration":"Last visible check of the unit. Look the handover report the way assessor go look am. Every action dem record with the instruction wey e follow? The checked result dem state plain, including anything wey still open? The sheet dated and signed by the right person — you as assistant, the supervisor as supervisor? The PC link column dey point to the exact criteria wey the work support? If any answer na no, the handover no complete. Fix the record, no be the story. Report wey assessor fit verify worth pass perfect job wey nobody fit prove.","widget":"content/widgets/itf-procedural.js","plateData":{"kind":"procedural","image":"content/plates-opt/S34-handover-report-check.jpg","lead":"Read the report as the assessor go read am","steps":["Every recorded action name the instruction wey e follow.","The checked result dem state plain, including anything wey still open.","The sheet dated and signed: assistant as assistant, supervisor as supervisor.","The PC link column dey point to the exact criteria wey the work support.","Any gap dem correct for the record before submission — never smooth over."]},"pcs":["1.1","1.2","1.3","3.1","3.2"],"evidence":["SPV-L1-U04-EVID-01","SPV-L1-U04-EVID-04"],"doc_ref":"S29"},{"id":"S35","n":35,"sec":"Section 5 — Integration and Handover","secN":5,"type":"widget","unit":"U04","title":"Knowledge Check — Integration","lead":"CK-05 · Two attempts · CASE-05 bound","narration":"The integration checkpoint. Three questions wey dem draw from the handover case and the whole unit habit. Two attempts, as always. This check dey ask wetin you go do when the parts come together: the instruction conflict, the evidence incomplete, the result unexpected. One safe answer dey run through all of dem — stop, verify, record truthful, report. If you fit carry that answer go the workshop, you don ready for the graded quiz and for the assessor eye. Answer now, my padi. Show me say the habit na your own. The habit na the whole unit.","widget":"content/widgets/itf-ck.js","ck":"SPV-L1-U04-CK-05","plateData":{"kind":"ck","attempts":2,"items":[{"type":"choice","text":"Handover sheet no get im date and PC link. Wetin you go do?","options":["Complete the check and report proper before submitting","Submit as-e be; the assessor go understand","Guess date to make am look complete"],"answer":0,"feedback":"Evidence must dated and PC-linked to be verifiable. Complete the record truthful before submission — never guess or submit gaps.","pc":"1.1"},{"type":"choice","text":"The nameplate reading disagree with the client document. Your duty na to…","options":["record exact wetin dem find and report the mismatch","write the client value to keep peace","average the two values"],"answer":0,"feedback":"Record the physical truth and report beyond your authority. Reconciling ratings no be assistant decision.","pc":"3.2"},{"type":"multi","text":"Select ALL the parts of the unit master rule.","options":["Identify first","Check the instruction","Prepare safe","Act only within the assigned assistant role","Report anything wey no clear","Sign off when the work look good"],"answer":[0,1,2,3,4],"feedback":"The rule: identify first, check the instruction, prepare safe, act within role, report uncertainty. Sign-off never be Level 1 act.","pc":"1.3"}]},"pcs":["1.1","1.2","1.3","3.1","3.2"],"evidence":["SPV-L1-U04-EVID-01","SPV-L1-U04-EVID-04"],"doc_ref":"S29"},{"id":"S36","n":36,"sec":"Finish","secN":6,"type":"video","unit":"U04","title":"Common Concerns, Answered","lead":"Before the quiz, make I settle your mind","narration":"Before the quiz, make I answer wetin learners dey usually ask me. No electrical background? Good — this unit assume say you no get, na only willingness. The terms feel heavy? Dem go become light the moment you read dem for real nameplate. Afraid of mistakes? Mistakes inside the boundary, wey you report honest, na how assistants dey become installers. Wetin about evidence? You no dey manufacture am. You work, you record, and the assessor dey watch. Come the quiz calm, my padi. You don walk every section. Now show yourself wetin remain. You don ready.","video":"content/video/s36-mentor.mp4","pose":"pose1","pcs":[],"doc_ref":"S32"},{"id":"S37","n":37,"sec":"Finish","secN":6,"type":"widget","unit":"U04","title":"Capstone — Your Evidence Journey","lead":"Four routes, one truthful record","narration":"Before the ten questions, look back at the road. Four evidence routes dey wait for you for the workshop: EVID-01 for source identification, EVID-02 for application and purpose, EVID-03 for the value chain, EVID-04 for terminology. Each one dem dey capture the same way — the assessor go observe you, question you, and keep your dated checklist or work product. The e-learning dey make you ready; the workshop dey make am evidence. More than correct answers, the assessor need to see you identify, prepare, support, check and report with your own hands and words. Carry that picture go the quiz.","widget":"content/widgets/itf-conceptual.js","plateData":{"kind":"conceptual","image":"content/plates-opt/S37-evidence-journey.jpg","lead":"A slow look back before the ten questions","points":[{"q":"Four evidence routes","a":"EVID-01 source identification, EVID-02 application and system purpose, EVID-03 career value-chain mapping, EVID-04 terminology and symbol practice."},{"q":"How dem dey capture evidence","a":"Direct observation plus Q&A plus dated checklist or work product. The assessor dey judge am authentic, sufficient, current, safe and within Level 1 authority."},{"q":"More than correct answers","a":"The e-learning dey make you ready; the actual evidence dem dey observe for the workshop under your assessor eye. Quiz completion alone no be competence."}]},"pcs":["1.1","1.2","1.3","1.4","1.5","1.6","1.7","2.1","2.2","2.3","2.4","3.1","3.2","3.3","3.4"],"evidence":["SPV-L1-U04-EVID-01","SPV-L1-U04-EVID-02","SPV-L1-U04-EVID-03","SPV-L1-U04-EVID-04"],"doc_ref":"S29-S30"},{"id":"S38","n":38,"sec":"Finish","secN":6,"type":"quiz","unit":"U04","title":"Graded Scenario Quiz","lead":"QZ-01 · Ten questions · 80% to pass","narration":"Ten questions now, wey dem draw from every section. Choose as you go choose for site: follow the safe instruction, stay within authority, report uncertainty. Eighty percent to pass. If you fall short, remediation go come before retry. No rush, my padi.","passPercent":80,"quiz":"SPV-L1-U04-QZ-01","items":[{"type":"choice","text":"Which statement best define renewable energy?","options":["Energy from sources wey nature dey replenish on its own, like sun, wind and water wey dey move","Energy wey dem store for fuel tanks for later use","Any energy wey cheap to produce","Energy wey only large power stations dey make"],"answer":0,"feedback":"Renewable energy dey come from naturally replenished sources — sunlight, wind, water wey dey move, geothermal heat and biomass. Finite fuels no qualify.","pc":"1.1"},{"type":"multi","text":"Select ALL the renewable energy types wey the NOS name.","options":["Solar PV","Solar thermal","Wind turbine","Geothermal","Biomass/biogas","Diesel generation"],"answer":[0,1,2,3,4],"feedback":"The NOS list solar PV, solar thermal, wind turbine, geothermal and biomass/biogas. Diesel na finite fuel, no be renewable.","pc":"1.3"},{"type":"classify","text":"Sort each job into the technology wey dey serve am.","categories":["Solar PV","Solar Thermal"],"items":[{"text":"Rooftop electricity for clinic","cat":0},{"text":"Hot water for hostel","cat":1},{"text":"Solar crop dryer","cat":1},{"text":"Solar street light","cat":0},{"text":"Solar-powered borehole pump","cat":0}],"feedback":"Electricity jobs — clinic power, street light, borehole pump — belong to solar PV. Heat jobs — hostel hot water and crop drying — belong to solar thermal. Purpose dey decide technology.","pc":"1.4"},{"type":"choice","text":"Which set show how dem don use solar PV for Nigeria?","options":["Rural electrification, telecom masts, water pumping and street lighting","Only grid-scale city power","Coal processing and refining","Diesel backup for every home"],"answer":0,"feedback":"Solar PV don serve Nigeria for decades for rural power, telecoms, water pumping and street lighting — often where the grid never reach.","pc":"1.5"},{"type":"choice","text":"Which one na economic advantage of solar PV systems?","options":["Dem dey create jobs and cut fuel spending while dem dey expand energy access","Dem require daily fuel deliveries","Dem dey work only where the grid strong","Dem remove the need for trained workers"],"answer":0,"feedback":"Solar PV dey create jobs across the value chain, cut fuel costs and expand access to power — money dey stay for the community.","pc":"1.6"},{"type":"choice","text":"Wetin be the environmental impact of solar PV while e dey operate?","options":["No emissions and no noise during operation","Heavy smoke like diesel generator","Noise pollution wey require ear protection","Fuel spillage risk for every site"],"answer":0,"feedback":"When e dey operate PV no dey produce emissions and no noise. That dey protect health, property and the environment — one reason solar dey spread fast.","pc":"1.7"},{"type":"sequence","text":"Tap the solar PV value-chain stages into the order wey work dey flow.","items":["Installation","Component supply","Operation and maintenance","Sales and distribution","System design"],"answer":[1,3,4,0,2],"feedback":"Dem dey supply components, sell and distribute, design into system, install, then operate and maintain. Each stage dey hand verified work to the next.","pc":"2.1","critical":true},{"type":"choice","text":"Why career prospects for Nigeria solar industry strong?","options":["Growing off-grid and backup-power demand dey keep expand the value chain","Solar don replace all other energy sources","The grid now reach every village","Fuel subsidies make solar unnecessary"],"answer":0,"feedback":"Nigeria off-grid and backup-power demand dey keep grow, so the chain dey keep add roles — from stores to installation to maintenance.","pc":"2.3"},{"type":"hotspot","text":"The assessor ask for the module open-circuit voltage. Tap the correct field for the nameplate.","image":"content/plates-opt/S38-quiz-hotspot.jpg","hotspots":[{"x":22,"y":26,"r":9,"correct":true,"label":"Voc 49.5 V — open-circuit voltage"},{"x":22,"y":52,"r":9,"correct":false,"label":"Isc 13.9 A — short-circuit current"},{"x":72,"y":26,"r":9,"correct":false,"label":"Pmax 550 W — maximum power"},{"x":72,"y":52,"r":9,"correct":false,"label":"MPPT 60 A — controller rating"}],"feedback":"Voc na open-circuit voltage — the module voltage when no load dey connected. Isc na current, Pmax na power, and MPPT na the controller tracking method. Read exact, never approximately.","pc":"3.2","critical":true},{"type":"choice","text":"For wiring diagram, dem label conductor with rating wey you no recognise. Why terminology matter here, and wetin you go do?","options":["Diagram ratings dey written in PV terms, so misread one go mis-size the system — stop and ask the supervisor to confirm the term","Terms na decorative; guess the nearest familiar value","Copy the rating from another diagram without checking","Ignore the label and proceed; diagrams na only suggestions"],"answer":0,"feedback":"Wiring diagrams dey speak in PV terms — misread Voc or Isc and you go mis-size protection and conductors. Unclear term na stop-and-report moment, never guess.","pc":"3.4","critical":true}],"pcs":["1.1","1.2","1.3","1.4","1.5","1.6","1.7","2.1","2.2","2.3","2.4","3.1","3.2","3.3","3.4"],"evidence":["Record of assessment"],"doc_ref":"S31"},{"id":"S39","n":39,"sec":"Finish","secN":6,"type":"widget","unit":"U04","title":"Skill Checkpoint — Revisit and Return","lead":"Five doors back into the unit","narration":"If the quiz show gap, no discouraged. Gap wey you find now na gap wey you close before the assessor watch you. This checkpoint dey open five doors, one per section. Each door dey list the exact ideas to revisit — no be the whole course, just the skill wey slip. Walk back through the door, run the section again, and return to retry. Remediation before retry na the rule, and na kindness, no be punishment. I don use these doors myself, many times, for twenty-five years. The master wey dey keep learning na the master wey you fit trust.","widget":"content/widgets/itf-remediation.js","plateData":{"kind":"remediation","doors":[{"label":"Section 1 — Renewable Energy and Solar Resources","concepts":["Define renewable energy: sources wey nature dey replenish on its own","List the applications: power generation, heating and cooling, transportation","Identify the types: solar PV, solar thermal, wind, geothermal, biomass/biogas"]},{"label":"Section 2 — Applications and System Purpose","concepts":["Solar PV dey convert light to electricity; solar thermal dey capture heat","Solar PV for Nigeria: rural power, telecoms, water pumping, street lighting","Economic and environmental impact: jobs, fuel savings, no emissions when e dey operate"]},{"label":"Section 3 — Career Value Chain","concepts":["The chain: supply, distribution, design, installation, maintenance","Roles and their authority boundaries for each link","Prospects and economic advantage of Nigeria growing solar industry"]},{"label":"Section 4 — Basic Solar PV Terms","concepts":["kW power, kWh energy, kVA apparent power","Voc open-circuit voltage, Isc short-circuit current, MPPT tracking","Read terms for manuals and wiring diagrams — exact, never approximately"]},{"label":"Section 5 — Integration and Handover","concepts":["The unit master rule: identify, check, prepare, act within role, report","Handover dey truthful, complete and dated","Evidence must verifiable: dated, PC-linked, honestly recorded"]}]},"pcs":["1.1","1.2","1.3","1.4","1.5","1.6","1.7","2.1","2.2","2.3","2.4","3.1","3.2","3.3","3.4"],"doc_ref":"S31"},{"id":"S40","n":40,"sec":"Finish","secN":6,"type":"widget","unit":"U04","title":"Pre-Workshop Brief","lead":"Arrive ready, arrive safe","narration":"The workshop day dey come, so hear the brief. Four supervised activities dey wait for you, forty-five minutes each, dey feed four evidence routes. Arrive with your PPE correct, your job card read, and your evidence sheet ready. Confirm the five readiness checks before any activity: instruction clear, bay isolated, PPE correct, tools matched, sheet ready. Inside the workshop, the boundary dey hold all day — no live connections, no independent diagnosis, no sign-off. Speak up the moment anything no clear. Arrive early, arrive prepared, arrive ready to listen. Na so you go turn this course to competence wey the assessor fit sign.","widget":"content/widgets/itf-conceptual.js","plateData":{"kind":"conceptual","image":"content/plates-opt/S40-pre-workshop-brief.jpg","lead":"Four supervised Workshop Activities dey wait for you","points":[{"q":"The four activities","a":"PA01 source identification, PA02 application and purpose, PA03 value-chain mapping, PA04 terminology and symbols. Forty-five minutes each, under direct supervision."},{"q":"The boundary dey hold all day","a":"No live connections, no independent diagnosis, no live-service isolation, no sign-off. Every activity dey stay within the Level 1 assistant role."},{"q":"Arrive ready","a":"PPE correct, job card read, evidence sheet ready. Run the five readiness checks before starting. Speak up when you no sure — early questions dey cheap; late mistakes no be."}]},"pcs":["1.1","1.2","1.3","1.4","1.5","1.6","1.7","2.1","2.2","2.3","2.4","3.1","3.2","3.3","3.4"],"doc_ref":"S30"},{"id":"S41","n":41,"sec":"Finish","secN":6,"type":"resources","unit":"U04","title":"Resources to Carry With You","lead":"Manuals, job cards and evidence sheets","narration":"Take these with you. The unit training manual hold the full teaching content. The workshop manual dey walk each of the four activities step by step. The facilitator guide dey support your instructor. And three working papers: the job card template, the evidence sheet template, and the PV terms quick sheet for your toolbox. Download dem, print dem, use dem. Prepared assistant dey carry the right papers the way e dey carry the right tools. Everything wey you need for the workshop day dey this list. Keep dem close, my padi, and keep dem honest.","resources":[{"name":"Unit Training Manual","desc":"Full unit content — renewable energy, applications, careers and PV terminology","file":"manuals/unit-training-manual.pdf"},{"name":"Workshop Manual","desc":"Guide wey dey walk you through the four supervised Workshop Activities (PA01–PA04) step by step","file":"manuals/workshop-manual.pdf"},{"name":"Facilitator Guide","desc":"Notes on delivery, observation, safety and evidence-authentication for instructors","file":"manuals/facilitator-guide.pdf"},{"name":"Job Card Template","desc":"Approved-instruction template wey dem use across all four activities","file":"resources/job-card-template.pdf"},{"name":"Evidence Sheet Template","desc":"Dated, PC-linked observation and work-product record for EVID-01 to EVID-04","file":"resources/evidence-sheet-template.pdf"},{"name":"PV Terms Quick Sheet","desc":"kVA, kW, kWh, MPPT, Voc, Isc and module technologies — toolbox reference","file":"resources/pv-terms-quick-sheet.pdf"}],"pcs":["3.1","3.2","3.3","3.4"],"doc_ref":"S30"},{"id":"S42","n":42,"sec":"Finish","secN":6,"type":"video","unit":"U04","title":"Closing Remarks from Your Master","lead":"Go well, work safe","narration":"We don come to the end of this unit, but no be the end of your road. You fit now name the source, match the purpose, read the nameplate and hand over truthful. Carry the boundary with you like tool. Good solar dey protect health, property and trust — and e dey build Nigeria while e dey do am. Complete your evidence honest for the workshop, support work wey you authorised to support, and keep asking questions. Na me be Kayode Alakija. Na my honour to walk this section with you. Go well, my padi. Work safe.","video":"content/video/s42-mentor.mp4","pose":"pose2","pcs":[],"doc_ref":"S32"}];
+</script>
+<script>
+/* ITF-SUPA U04 training-bay player · single-script chassis · ES5 · no autoplay anywhere */
+(function(){
+'use strict';
+var stage=document.getElementById('stage');
+var player=document.getElementById('player');
+var btnPrev=document.getElementById('btnPrev');
+var btnNext=document.getElementById('btnNext');
+var btnPlay=document.getElementById('btnPlay');
+var playIcon=document.getElementById('playIcon');
+var playLabel=document.getElementById('playLabel');
+var btnTranscript=document.getElementById('btnTranscript');
+var progFill=document.getElementById('progFill');
+var pctText=document.getElementById('pctText');
+var screenStatus=document.getElementById('screenStatus');
+var secChips=document.getElementById('secChips');
+var transcriptOverlay=document.getElementById('transcriptOverlay');
+var transcriptBody=document.getElementById('transcriptBody');
+var transcriptTitle=document.getElementById('transcriptTitle');
+var transcriptClose=document.getElementById('transcriptClose');
+
+var cur=0;
+var visited={};
+var audioEl=null,audioPlaying=false,audioReady=false,audioProbeTimer=null;
+var PLAYER_LOCALE='pcm-NG';
+var widgetScript=null,widgetPollInterval=null,widgetTimeout=null,widgetGen=0;
+var quizState=null;
+
+var SECTION_LABELS=['1 · Renewable Energy','2 · Applications','3 · Careers','4 · PV Terms','5 · Handover'];
+var SECTION_STARTS={1:5,2:11,3:17,4:23,5:29};
+var SECTION_SHORT=['Renewable Energy','Applications','Career Value Chain','PV Terms','Integration & Handover'];
+window.ITF_SCREEN_COUNT=SCREENS.length;
+window.ITF_SECTION_STARTS=SECTION_STARTS;
+window.ITF_LAST_QUIZ=null;
+
+function esc(s){if(s===null||s===undefined)return'';var d=document.createElement('div');d.textContent=String(s);return d.innerHTML;}
+
+/* ── scale-to-fit letterbox ── */
+function fitPlayer(){
+  var sc=Math.min(window.innerWidth/1280,window.innerHeight/720);
+  player.style.transform='scale('+sc+')';
+}
+window.addEventListener('resize',fitPlayer);
+fitPlayer();
+
+/* ── section chips ── */
+(function(){
+  for(var i=0;i<5;i++){
+    (function(idx){
+      var b=document.createElement('button');
+      b.className='chipsec';b.type='button';
+      b.textContent=SECTION_LABELS[idx];
+      b.setAttribute('aria-label','Open the section list for section '+(idx+1));
+      b.setAttribute('aria-controls','outlinePanel');
+      b.setAttribute('aria-expanded','false');
+      b.addEventListener('click',function(){toggleOutline(idx+1,b);});
+      secChips.appendChild(b);
+    })(i);
+  }
+})();
+
+/* ── section outline popover ── */
+var outlinePanel=document.getElementById('outlinePanel');
+var olList=document.getElementById('olList');
+var olTitle=document.getElementById('olTitle');
+var olCount=document.getElementById('olCount');
+var olVisited=document.getElementById('olVisited');
+var olCaret=document.getElementById('olCaret');
+var olClose=document.getElementById('olClose');
+var outlineSec=0;
+var OL_TAGS={video:['Mentor video','video'],quiz:['Graded quiz','quiz'],resources:['Resources',''],title:['Title','']};
+var OL_WIDGET_TAGS={'ITF-LO':['Outcomes',''],'ITF-CONCEPTUAL':['Concept',''],'ITF-PROCEDURAL':['Procedure',''],
+  'ITF-CASE':['Case study',''],'ITF-CLASSIFY':['Sort & match',''],'ITF-SEQUENCE':['Sequence',''],
+  'ITF-HOTSPOT':['Visual check',''],'ITF-CK':['Checkpoint','quiz'],'ITF-REMEDIATION':['Skill checkpoint','quiz'],
+  'ITF-DEMO':['Demo world','demo']};
+function olTag(s){
+  if(OL_TAGS[s.type])return OL_TAGS[s.type];
+  var w=String(s.widget||'').split('/').pop().replace('.js','').toUpperCase();
+  if(OL_WIDGET_TAGS[w])return OL_WIDGET_TAGS[w];
+  return ['Activity',''];
+}
+function sectionScreens(sec){
+  var out=[];
+  for(var i=0;i<SCREENS.length;i++)if(SCREENS[i].secN===sec)out.push(i);
+  return out;
+}
+function buildOutline(sec){
+  var idxs=sectionScreens(sec);
+  olTitle.textContent=SECTION_SHORT[sec-1];
+  olCount.textContent=idxs.length+' screens · '+SCREENS[idxs[0]].id+'–'+SCREENS[idxs[idxs.length-1]].id;
+  olList.innerHTML='';
+  var seen=0;
+  idxs.forEach(function(gi,k){
+    var s=SCREENS[gi];
+    var b=document.createElement('button');
+    b.type='button';b.className='ol-item'+(gi===cur?' now':'');
+    b.setAttribute('data-gi',String(gi));
+    if(gi===cur)b.setAttribute('aria-current','true');
+    var tag=olTag(s);
+    var isV=!!visited[s.id];if(isV)seen++;
+    b.innerHTML='<span class="ol-n">'+esc(s.id.replace('S',''))+'</span>'+
+      '<span class="ol-t">'+esc(s.title)+'</span>'+
+      '<span class="ol-tag'+(tag[1]?' '+tag[1]:'')+'">'+esc(tag[0])+'</span>'+
+      (gi===cur?'<span class="ol-now">Now</span>':'<span class="ol-v">'+(isV?'✓':'')+'</span>');
+    b.style.animationDelay=Math.min(k*26,240)+'ms';
+    b.addEventListener('click',function(){goTo(gi);});
+    olList.appendChild(b);
+  });
+  olVisited.textContent=seen+' of '+idxs.length+' don see';
+}
+function openOutline(sec,chip){
+  outlineSec=sec;
+  buildOutline(sec);
+  var chips=secChips.querySelectorAll('.chipsec');
+  for(var i=0;i<chips.length;i++){
+    chips[i].classList.remove('peek');
+    chips[i].setAttribute('aria-expanded',i===sec-1?'true':'false');
+  }
+  chip.classList.add('peek');
+  outlinePanel.classList.add('open');
+  outlinePanel.setAttribute('aria-hidden','false');
+  var pr=outlinePanel.getBoundingClientRect(),cr=chip.getBoundingClientRect();
+  var sc=pr.width/outlinePanel.offsetWidth||1;
+  var x=(cr.left+cr.width/2-pr.left)/sc;
+  olCaret.style.left=Math.max(26,Math.min(outlinePanel.offsetWidth-26,x))+'px';
+  var nowEl=olList.querySelector('.ol-item.now');
+  if(nowEl)olList.scrollTop=Math.max(0,nowEl.offsetTop-olList.offsetTop-64);
+  var first=olList.querySelector('.ol-item');
+  if(first)first.focus();
+}
+function foldOutline(){
+  if(!outlineSec)return;
+  var sec=outlineSec;
+  outlineSec=0;
+  var chips=secChips.querySelectorAll('.chipsec');
+  for(var i=0;i<chips.length;i++){chips[i].classList.remove('peek');chips[i].setAttribute('aria-expanded','false');}
+  if(outlinePanel.contains(document.activeElement))chips[sec-1].focus();
+  outlinePanel.classList.remove('open');
+  outlinePanel.setAttribute('aria-hidden','true');
+}
+function toggleOutline(sec,chip){
+  if(outlineSec===sec)foldOutline();else openOutline(sec,chip);
+}
+olClose.addEventListener('click',foldOutline);
+document.addEventListener('click',function(e){
+  if(!outlineSec)return;
+  var t=e.target;
+  while(t&&t!==document.body){
+    if(t.id==='outlinePanel')return;
+    if(t.className&&String(t.className).indexOf('chipsec')>=0)return;
+    t=t.parentNode;
+  }
+  foldOutline();
+});
+
+/* ── progress strip ── */
+function updateStrip(){
+  var s=SCREENS[cur];
+  var pct=Math.round(((cur+1)/SCREENS.length)*100);
+  progFill.style.width=pct+'%';
+  pctText.textContent=pct+'%';
+  screenStatus.textContent=s.id+' · '+(cur+1)+' / '+SCREENS.length+' · '+s.sec;
+  btnPrev.disabled=(cur===0);
+  btnNext.disabled=(cur===SCREENS.length-1);
+  var chips=secChips.querySelectorAll('.chipsec');
+  for(var i=0;i<chips.length;i++){
+    var on=(s.secN===i+1);
+    chips[i].className='chipsec'+(on?' on':'')+(outlineSec===i+1?' peek':'');
+    if(on)chips[i].setAttribute('aria-current','true');else chips[i].removeAttribute('aria-current');
+  }
+}
+
+/* ── narration (Play/Stop toggle · learner presses Play · never automatic) ── */
+function getAudioPath(s){return 'content/audio-mp3/'+s.id+'.mp3';}
+function stopAudio(){
+  if(audioProbeTimer){clearTimeout(audioProbeTimer);audioProbeTimer=null;}
+  if(audioEl){try{audioEl.pause();}catch(e){}audioEl.removeAttribute('src');audioEl=null;}
+  audioPlaying=false;audioReady=false;updatePlayIcon();
+}
+function updatePlayIcon(){
+  if(audioPlaying){
+    playIcon.innerHTML='<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+    playLabel.textContent='Stop';
+    btnPlay.setAttribute('aria-label','Stop the narration');
+  }else{
+    playIcon.innerHTML='<polygon points="6,3 20,12 6,21"/>';
+    playLabel.textContent='Play';
+    btnPlay.setAttribute('aria-label','Play the narration');
+  }
+}
+function probeAudio(s){
+  audioReady=false;
+  btnPlay.disabled=true;
+  btnPlay.title='Dey check the narration audio…';
+  var a=new Audio();
+  a.preload='metadata';
+  audioEl=a;
+  a.addEventListener('loadeddata',function(){
+    if(audioEl!==a)return;
+    audioReady=true;btnPlay.disabled=false;btnPlay.title='Play the narration';
+    if(audioProbeTimer){clearTimeout(audioProbeTimer);audioProbeTimer=null;}
+  });
+  a.addEventListener('error',function(){
+    if(audioEl!==a)return;
+    audioReady=false;btnPlay.disabled=true;
+    btnPlay.title='The narration audio go arrive with the media pack — use Transcript to read am';
+    if(audioProbeTimer){clearTimeout(audioProbeTimer);audioProbeTimer=null;}
+  });
+  a.addEventListener('ended',function(){if(audioEl===a){audioPlaying=false;updatePlayIcon();}});
+  a.src=getAudioPath(s);
+  /* file:// media probes can stay silent — fall back to the missing-audio tooltip */
+  audioProbeTimer=setTimeout(function(){
+    audioProbeTimer=null;
+    if(audioEl!==a||audioReady)return;
+    btnPlay.disabled=true;
+    btnPlay.title='The narration audio go arrive with the media pack — use Transcript to read am';
+  },2500);
+}
+function toggleAudio(){
+  var s=SCREENS[cur];
+  if(!s.narration||(s.type==='video'&&PLAYER_LOCALE==='en-NG')||!audioReady||!audioEl)return;
+  if(audioPlaying){audioEl.pause();audioPlaying=false;}
+  else{
+    var p=audioEl.play();
+    if(p&&p.catch)p.catch(function(){audioPlaying=false;updatePlayIcon();});
+    audioPlaying=true;
+  }
+  updatePlayIcon();
+}
+btnPlay.addEventListener('click',toggleAudio);
+
+/* ── global transcript ── */
+function openTranscript(){
+  var s=SCREENS[cur];
+  transcriptTitle.textContent='Transcript — '+s.id+' · '+s.title;
+  transcriptBody.textContent=s.narration||'This screen no get narration.';
+  transcriptOverlay.classList.add('open');
+  transcriptClose.focus();
+}
+function closeTranscript(){transcriptOverlay.classList.remove('open');}
+btnTranscript.addEventListener('click',openTranscript);
+transcriptClose.addEventListener('click',closeTranscript);
+transcriptOverlay.addEventListener('click',function(e){if(e.target===transcriptOverlay)closeTranscript();});
+
+/* ── cleanup ── */
+function cleanupScreen(){
+  stopAudio();
+  if(widgetScript&&widgetScript.parentNode){widgetScript.parentNode.removeChild(widgetScript);widgetScript=null;}
+  if(widgetTimeout){clearTimeout(widgetTimeout);widgetTimeout=null;}
+  if(widgetPollInterval){clearInterval(widgetPollInterval);widgetPollInterval=null;}
+  if(window.SAGACIA_WIDGET){try{delete window.SAGACIA_WIDGET;}catch(e){window.SAGACIA_WIDGET=undefined;}}
+  var vids=stage.querySelectorAll('video');
+  /* pause + detach only — never call load() here: on file:// a src-less load()
+     can wedge the renderer. The elements are removed from the DOM after 400ms. */
+  for(var i=0;i<vids.length;i++){try{vids[i].pause();vids[i].removeAttribute('src');}catch(e){}}
+}
+
+/* ── navigation ── */
+function goTo(idx){
+  if(idx<0||idx>=SCREENS.length)return;
+  cleanupScreen();
+  closeTranscript();
+  foldOutline();
+  cur=idx;
+  visited[SCREENS[cur].id]=true;
+  renderScreen();
+  updateStrip();
+}
+window.goTo=goTo;
+btnPrev.addEventListener('click',function(){goTo(cur-1);});
+btnNext.addEventListener('click',function(){goTo(cur+1);});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){if(outlineSec){foldOutline();return;}closeTranscript();return;}
+  var tag=(e.target&&e.target.tagName||'').toLowerCase();
+  if(tag==='input'||tag==='textarea')return;
+  if(e.key==='ArrowRight'){goTo(cur+1);}
+  else if(e.key==='ArrowLeft'){goTo(cur-1);}
+});
+
+/* ── render dispatch ── */
+function renderScreen(){
+  var s=SCREENS[cur];
+  var old=stage.querySelectorAll('.screen-container');
+  for(var i=0;i<old.length;i++){
+    (function(el){el.classList.remove('active');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},400);})(old[i]);
+  }
+  var c=document.createElement('div');
+  c.className='screen-container';
+  stage.appendChild(c);
+
+  var narrated=((s.type!=='video'||(PLAYER_LOCALE!=='en-NG'&&s.id!=='S02'))&&!!s.narration);
+  btnPlay.style.display=narrated?'flex':'none';
+  btnTranscript.style.display=narrated?'flex':'none';
+  if(narrated)probeAudio(s);else{btnPlay.disabled=false;btnPlay.title='Play the narration';}
+
+  switch(s.type){
+    case 'title':renderTitle(c,s);break;
+    case 'video':renderVideo(c,s);break;
+    case 'widget':renderWidget(c,s);break;
+    case 'quiz':renderQuiz(c,s);break;
+    case 'resources':renderResources(c,s);break;
+    default:renderTitle(c,s);
+  }
+  requestAnimationFrame(function(){requestAnimationFrame(function(){c.classList.add('active');});});
+  setTimeout(function(){c.classList.add('active');},80);
+}
+
+/* ── TITLE ── */
+function renderTitle(c,s){
+  var html='<div class="title-screen">';
+  html+='<img class="title-bg" src="'+esc(s.plate||'')+'" alt="" onerror="this.style.display=\'none\'">';
+  html+='<div class="title-scrim"></div>';
+  html+='<div class="title-inner">';
+  html+='<div class="title-lockup"><img src="brand/itf-logo.png" alt="Industrial Training Fund"><span class="rule"></span><img src="brand/supa-logo.png" alt="SUPA Skill-Up Artisans"></div>';
+  html+='<div class="title-eyebrow"><span class="tr"></span><span>Unit 04 · PWR/SPV/004/L1</span><span class="tr"></span></div>';
+  html+='<h1 class="title-heading">'+esc(s.title)+'</h1>';
+  html+='<p class="title-lead">'+esc(s.lead)+'</p>';
+  html+='<div class="title-meta"><span>Solar PV Installation</span><span>NSQ Level 1</span><span>42 screens · 5 sections</span><span>ITF-SUPA Skill-Up Artisans</span></div>';
+  html+='<button class="title-cta" id="startBtn" type="button">Start Unit 04<svg viewBox="0 0 24 24"><line x1="4" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg></button>';
+  html+='</div></div>';
+  c.innerHTML=html;
+  c.querySelector('#startBtn').addEventListener('click',function(){goTo(1);});
+}
+
+/* ── VIDEO (no autoplay · poster placeholder · graceful missing-media panel) ── */
+function renderVideo(c,s){
+  if(PLAYER_LOCALE!=='en-NG'&&s.id!=='S02'){renderMentorPose(c,s);return;}
+  var html='<div class="video-screen"><div class="video-area">';
+  html+='<video id="mainVideo" playsinline controls preload="metadata">';
+  html+='<source src="'+esc(s.video)+'" type="video/mp4">';
+  if(s.captions){html+='<track kind="captions" src="'+esc(s.captions)+'" srclang="en" label="English captions" default>';}
+  html+='Your browser no support video playback.</video>';
+  html+='<div class="video-poster" id="videoPoster">';
+  html+='<div class="vmarks"><img src="brand/itf-logo.png" alt="ITF"><span class="rule"></span><img src="brand/supa-logo.png" alt="SUPA"></div>';
+  html+='<div class="vtitle">'+esc(s.title)+'</div>';
+  html+='<div class="vlead">'+esc(s.lead)+'</div>';
+  html+='<button class="video-play-circle" id="videoPlayBtn" type="button" aria-label="Play the mentor video"><svg viewBox="0 0 24 24"><polygon points="6,3 20,12 6,21"/></svg></button>';
+  html+='<div class="vhint">Tap to play · captions dey on</div>';
+  html+='</div></div>';
+  html+='<div class="video-info-bar"><div class="vt">'+esc(s.title)+'</div><div class="vl">'+esc(s.lead)+'</div></div></div>';
+  c.innerHTML=html;
+
+  var area=c.querySelector('.video-area');
+  var vid=c.querySelector('#mainVideo');
+  var poster=c.querySelector('#videoPoster');
+  var playBtn=c.querySelector('#videoPlayBtn');
+  var track=vid.querySelector('track');
+  if(track)track.addEventListener('error',function(){if(track.parentNode)track.parentNode.removeChild(track);});
+
+  function showMissing(){
+    var m=document.createElement('div');
+    m.className='video-missing';
+    m.innerHTML='<div class="vmarks"><img src="brand/itf-logo.png" alt="ITF"><span class="rule"></span><img src="brand/supa-logo.png" alt="SUPA"></div>'+
+      '<div class="vm-title">'+esc(s.title)+'</div>'+
+      '<div class="vm-note">Mentor video still dey production — e go arrive this slot</div>'+
+      '<div class="vm-text">'+esc(s.narration||s.lead||'')+'</div>';
+    area.innerHTML='';
+    area.appendChild(m);
+  }
+  vid.addEventListener('error',showMissing);
+  var src=vid.querySelector('source');
+  if(src)src.addEventListener('error',showMissing);
+  playBtn.addEventListener('click',function(){
+    poster.classList.add('hidden');
+    var p=vid.play();
+    if(p&&p.catch)p.catch(function(){});
+  });
+  vid.addEventListener('play',function(){poster.classList.add('hidden');});
+}
+
+/* ── MENTOR POSE (non-English editions: approved pose + in-language narration, no lip-sync claim) ── */
+function renderMentorPose(c,s){
+  var html='<div class="video-screen"><div class="video-area">';
+  html+='<img class="pose-bg" src="brand/poses/'+esc(s.pose||'pose1')+'.png" alt="'+esc(s.lead||s.title)+'">';
+  html+='<div class="pose-scrim"></div>';
+  html+='<div class="video-poster pose">';
+  html+='<div class="vmarks"><img src="brand/itf-logo.png" alt="ITF"><span class="rule"></span><img src="brand/supa-logo.png" alt="SUPA"></div>';
+  html+='<div class="vtitle">'+esc(s.title)+'</div>';
+  html+='<div class="vlead">'+esc(s.lead)+'</div>';
+  html+='<button class="video-play-circle" id="mentorPlayBtn" type="button" aria-label="Play the mentor narration"><svg viewBox="0 0 24 24"><polygon points="6,3 20,12 6,21"/></svg></button>';
+  html+='<div class="vhint">Tap to listen — the mentor dey speak your language</div>';
+  html+='</div></div>';
+  html+='<div class="video-info-bar"><div class="vt">'+esc(s.title)+'</div><div class="vl">'+esc(s.lead)+'</div></div></div>';
+  c.innerHTML=html;
+  c.querySelector('#mentorPlayBtn').addEventListener('click',function(){toggleAudio();});
+  if(!window.__poseSync){
+    window.__poseSync=true;
+    var upi=updatePlayIcon;
+    updatePlayIcon=function(){
+      upi();
+      var b=document.getElementById('mentorPlayBtn');
+      if(b){
+        b.querySelector('svg').innerHTML=audioPlaying?'<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>':'<polygon points="6,3 20,12 6,21"/>';
+        b.setAttribute('aria-label',audioPlaying?'Stop the mentor narration':'Play the mentor narration');
+      }
+    };
+  }
+  updatePlayIcon();
+}
+
+/* ── WIDGET (generation-counter loader · 100ms polling · file:// safe) ── */
+function renderWidget(c,s){
+  var html='<div class="widget-body" id="widgetContainer">';
+  html+='<div class="widget-fallback" id="widgetLoading" style="display:flex">';
+  html+='<div class="spinner"></div><div>Dey load the workshop activity…</div></div></div>';
+  c.innerHTML=html;
+
+  /* scoped queries on the NEW container — old screens linger ~400ms */
+  var container=c.querySelector('#widgetContainer');
+  var loading=c.querySelector('#widgetLoading');
+
+  if(window.SAGACIA_WIDGET){try{delete window.SAGACIA_WIDGET;}catch(e){window.SAGACIA_WIDGET=undefined;}}
+  widgetGen++;
+  var thisGen=widgetGen;
+
+  function scaleWidget(){
+    var inner=container.querySelector('.widget-inner');
+    if(!inner)return;
+    var cw=container.clientWidth||1280;
+    var ch=container.clientHeight||604;
+    var sc=Math.min(cw/1280,ch/720);
+    var dx=Math.max(0,Math.round((cw-1280*sc)/2));
+    inner.style.transform='translateX('+dx+'px) scale('+sc+')';
+  }
+
+  widgetScript=document.createElement('script');
+  widgetScript.src=s.widget;
+  var loaded=false;
+  widgetScript.onerror=function(){if(widgetGen===thisGen)showWidgetFallback(container);};
+  document.head.appendChild(widgetScript);
+
+  /* poll for readiness — onload is unreliable on file://; generation guard stops stale polls */
+  widgetPollInterval=setInterval(function(){
+    if(widgetGen!==thisGen){clearInterval(widgetPollInterval);widgetPollInterval=null;return;}
+    if(window.SAGACIA_WIDGET&&typeof window.SAGACIA_WIDGET.init==='function'){
+      clearInterval(widgetPollInterval);widgetPollInterval=null;
+      if(widgetGen!==thisGen)return;
+      loaded=true;
+      try{
+        loading.style.display='none';
+        var inner=document.createElement('div');
+        inner.className='widget-inner';
+        container.appendChild(inner);
+        window.SAGACIA_WIDGET.init(inner,s);
+        requestAnimationFrame(function(){scaleWidget();});
+      }catch(e){showWidgetFallback(container);}
+    }
+  },100);
+
+  widgetTimeout=setTimeout(function(){
+    if(widgetGen!==thisGen)return;
+    if(widgetPollInterval){clearInterval(widgetPollInterval);widgetPollInterval=null;}
+    if(!loaded)showWidgetFallback(container);
+  },5000);
+}
+function showWidgetFallback(container){
+  container.innerHTML='<div class="widget-fallback" style="display:flex">'+
+    '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'+
+    '<div style="font-weight:700;color:var(--itf-primary-dark)">Workshop activity</div>'+
+    '<div>This interactive activity need im widget module from content/widgets.</div>'+
+    '<div style="font-size:12px">Check say the widget files dey inside the course package.</div></div>';
+}
+
+/* ── QUIZ (one item at a time · dot stepper · passPercent 80 · remediation before retry) ── */
+function normType(t){return t==='multiselect'?'multi':t;}
+function renderQuiz(c,s){
+  quizState={items:s.items,current:0,answers:[],results:[],showResults:false,selected:null};
+  for(var i=0;i<s.items.length;i++){quizState.answers.push(null);quizState.results.push(null);}
+  renderQuizItem(c);
+}
+function quizContainer(){
+  return stage.querySelector('.screen-container:last-child');
+}
+function pcSection(pc){
+  if(!pc)return 5;
+  var m=String(pc).match(/^(\d+)\.(\d+)/);
+  if(!m)return 5;
+  var a=parseInt(m[1],10),b=parseInt(m[2],10);
+  if(a===1)return b<=3?1:2;
+  if(a===2)return 3;
+  if(a===3)return 4;
+  return 5;
+}
+function renderQuizItem(c){
+  if(!c)c=quizContainer();
+  if(!c)return;
+  var qs=quizState,s=SCREENS[cur];
+  if(qs.showResults){renderQuizResults(c);return;}
+  var item=qs.items[qs.current];
+  var t=normType(item.type);
+  var answered=qs.results[qs.current]!==null;
+
+  var dots='';
+  for(var i=0;i<qs.items.length;i++){
+    var dc='qdot';
+    if(i===qs.current)dc+=' current';
+    else if(qs.results[i]===true)dc+=' correct';
+    else if(qs.results[i]===false)dc+=' wrong';
+    dots+='<span class="'+dc+'" aria-hidden="true"></span>';
+  }
+  var html='<div class="quiz-screen"><div class="quiz-topbar">';
+  html+='<div class="qt">'+esc(s.title)+'</div>';
+  html+='<div class="qsub">Question '+(qs.current+1)+' of '+qs.items.length+' · '+s.passPercent+'% to pass</div>';
+  html+='<div class="quiz-dots">'+dots+'</div></div>';
+  html+='<div class="quiz-body">';
+  html+='<div class="quiz-q">'+esc(item.text)+(t==='multi'?'<span class="qhint">Select all wey apply, then press Check answer.</span>':(t==='classify'?'<span class="qhint">Tap a job card, then tap the technology wey dey serve am.</span>':(t==='sequence'?'<span class="qhint">Tap the stages into the numbered slots for the order wey work dey flow.</span>':'')))+'</div>';
+
+  if(t==='choice')html+=quizChoice(item,answered);
+  else if(t==='multi')html+=quizMulti(item,answered);
+  else if(t==='classify')html+=quizClassify(item,answered);
+  else if(t==='sequence')html+=quizSequence(item,answered);
+  else if(t==='hotspot')html+=quizHotspot(item,answered);
+
+  html+='<div class="quiz-feedback" id="qFeedback"></div>';
+  html+='</div>';
+  html+='<div class="quiz-foot">';
+  html+='<button class="qbtn ghost" id="qBack" type="button"'+(qs.current===0?' disabled':'')+'>◀ Back</button>';
+  html+='<div class="spacer"></div>';
+  if(t==='multi'||t==='classify'||t==='sequence'){
+    html+='<button class="qbtn accent" id="qCheck" type="button"'+(answered?' disabled':'')+'>Check answer</button>';
+  }
+  if(t==='sequence'&&!answered){
+    html+='<button class="qbtn ghost" id="qUndo" type="button">Undo</button>';
+  }
+  var last=(qs.current===qs.items.length-1);
+  html+='<button class="qbtn primary" id="qNext" type="button"'+(answered?'':' disabled')+'>'+(last?'See results ▶':'Next ▶')+'</button>';
+  html+='</div></div>';
+  c.innerHTML=html;
+
+  if(answered){
+    var fb=c.querySelector('#qFeedback');
+    fb.className='quiz-feedback show '+(qs.results[qs.current]?'good':'bad');
+    fb.innerHTML=(qs.results[qs.current]?'<b class="ok">✓ Correct.</b> ':'<b class="no">✕ E no quite right.</b> ')+esc(item.feedback||'');
+  }
+  attachQuizHandlers(c,item,t,answered);
+}
+function quizChoice(item,answered){
+  var qs=quizState;
+  var html='<div class="quiz-opts'+(item.options.length>4?' grid2':'')+'">';
+  for(var i=0;i<item.options.length;i++){
+    var cls='qopt';
+    if(answered){
+      if(i===item.answer)cls+=' correct-reveal';
+      else if(qs.answers[qs.current]===i)cls+=' wrong-reveal';
+    }else if(qs.answers[qs.current]===i)cls+=' selected';
+    html+='<button type="button" class="'+cls+'" data-idx="'+i+'"'+(answered?' disabled':'')+'>';
+    html+='<span class="mark"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span><span>'+esc(item.options[i])+'</span></button>';
+  }
+  return html+'</div>';
+}
+function quizMulti(item,answered){
+  var qs=quizState;
+  var sel=Array.isArray(qs.answers[qs.current])?qs.answers[qs.current]:[];
+  var html='<div class="quiz-opts'+(item.options.length>4?' grid2':'')+'">';
+  for(var i=0;i<item.options.length;i++){
+    var cls='qopt',isSel=sel.indexOf(i)>=0;
+    if(answered){
+      if(item.answer.indexOf(i)>=0)cls+=' correct-reveal';
+      else if(isSel)cls+=' wrong-reveal';
+    }else if(isSel)cls+=' selected';
+    html+='<button type="button" class="'+cls+'" data-idx="'+i+'" aria-pressed="'+(isSel?'true':'false')+'"'+(answered?' disabled':'')+'>';
+    html+='<span class="mark"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span><span>'+esc(item.options[i])+'</span></button>';
+  }
+  return html+'</div>';
+}
+function quizClassify(item,answered){
+  var qs=quizState;
+  var asg=qs.answers[qs.current]||{};
+  var html='<div class="qclassify-pool">';
+  for(var i=0;i<item.items.length;i++){
+    if(asg[String(i)]!==undefined)continue;
+    html+='<button type="button" class="qchip'+(qs.selected===i?' selected':'')+'" data-idx="'+i+'">'+esc(item.items[i].text)+'</button>';
+  }
+  html+='</div><div class="qclassify-bins">';
+  for(var ci=0;ci<item.categories.length;ci++){
+    html+='<button type="button" class="qbucket'+(qs.selected!==null&&qs.selected!==undefined?' armed':'')+'" data-cat="'+ci+'"'+(answered?' disabled':'')+'>';
+    html+='<span class="bt"><span class="bin-ico">'+(ci+1)+'</span>'+esc(item.categories[ci])+'</span><span class="placed">';
+    for(var ii=0;ii<item.items.length;ii++){
+      if(asg[String(ii)]===ci){
+        var pc='pchip';
+        if(answered)pc+=(item.items[ii].cat===ci?' ok':' no');
+        html+='<span class="'+pc+'">'+(answered?(item.items[ii].cat===ci?'✓ ':'✕ '):'')+esc(item.items[ii].text)+'</span>';
+      }
+    }
+    html+='</span></button>';
+  }
+  return html+'</div>';
+}
+function quizSequence(item,answered){
+  var qs=quizState;
+  var order=Array.isArray(qs.answers[qs.current])?qs.answers[qs.current]:[];
+  var html='<div class="qseq-slots">';
+  for(var p=0;p<item.items.length;p++){
+    var filled=p<order.length;
+    var sc='qslot'+(filled?' filled':'');
+    if(answered&&filled)sc+=(order[p]===item.answer[p]?' ok':' no');
+    html+='<button type="button" class="'+sc+'" data-pos="'+p+'"'+(answered||!filled?' disabled':'')+'>';
+    html+='<span class="sn">'+(p+1)+'</span><span class="st'+(filled?'':' empty')+'">'+(filled?esc(item.items[order[p]]):'Tap a stage for below')+'</span></button>';
+  }
+  html+='</div><div class="qseq-pool">';
+  for(var i=0;i<item.items.length;i++){
+    if(order.indexOf(i)>=0)continue;
+    html+='<button type="button" class="qchip" data-idx="'+i+'"'+(answered?' disabled':'')+'>'+esc(item.items[i])+'</button>';
+  }
+  return html+'</div>';
+}
+function quizHotspot(item,answered){
+  var qs=quizState;
+  var html='<div class="qhot-wrap"><div class="qhot-area">';
+  html+='<div class="qhot-ph"><img src="brand/itf-logo.png" alt="ITF"><div class="pn">ITF · SUPA — Solar Training Bay</div><div class="pa">'+esc(item.text)+'</div></div>';
+  if(item.image)html+='<img src="'+esc(item.image)+'" alt="Module nameplate inspection scene" onerror="this.style.display=\'none\'">';
+  for(var i=0;i<item.hotspots.length;i++){
+    var hs=item.hotspots[i];
+    var mc='qmark';
+    if(answered){
+      if(hs.correct)mc+=' correct-hit';
+      else if(qs.answers[qs.current]===i)mc+=' wrong-hit';
+    }
+    html+='<button type="button" class="'+mc+'" style="left:'+hs.x+'%;top:'+hs.y+'%" data-idx="'+i+'" aria-label="Nameplate field '+(i+1)+'"'+(answered?' disabled':'')+'>'+(i+1)+'</button>';
+  }
+  html+='</div><div class="qhot-side">';
+  for(var j=0;j<item.hotspots.length;j++){
+    var h=item.hotspots[j];
+    var reveal=answered&&(h.correct||qs.answers[qs.current]===j);
+    html+='<div class="qhot-label"><b>Field '+(j+1)+'.</b> '+(reveal?esc(h.label):'Tap the numbered markers make you inspect each field.')+'</div>';
+  }
+  html+='</div></div>';
+  return html;
+}
+function attachQuizHandlers(c,item,t,answered){
+  var qs=quizState;
+  if(answered){
+    c.querySelector('#qNext').addEventListener('click',function(){
+      if(qs.current===qs.items.length-1){quizFinish();}
+      else{qs.current++;qs.selected=null;renderQuizItem();}
+    });
+    var bk=c.querySelector('#qBack');
+    if(bk)bk.addEventListener('click',function(){if(qs.current>0){qs.current--;qs.selected=null;renderQuizItem();}});
+    return;
+  }
+  var i;
+  if(t==='choice'){
+    var opts=c.querySelectorAll('.qopt');
+    for(i=0;i<opts.length;i++){
+      (function(el){
+        el.addEventListener('click',function(){
+          var idx=parseInt(el.getAttribute('data-idx'),10);
+          qs.answers[qs.current]=idx;
+          qs.results[qs.current]=(idx===item.answer);
+          renderQuizItem();
+        });
+      })(opts[i]);
+    }
+  }else if(t==='multi'){
+    if(!Array.isArray(qs.answers[qs.current]))qs.answers[qs.current]=[];
+    var mopts=c.querySelectorAll('.qopt');
+    for(i=0;i<mopts.length;i++){
+      (function(el){
+        el.addEventListener('click',function(){
+          var idx=parseInt(el.getAttribute('data-idx'),10);
+          var arr=qs.answers[qs.current];
+          var pos=arr.indexOf(idx);
+          if(pos>=0)arr.splice(pos,1);else arr.push(idx);
+          renderQuizItem();
+        });
+      })(mopts[i]);
+    }
+  }else if(t==='hotspot'){
+    var marks=c.querySelectorAll('.qmark');
+    for(i=0;i<marks.length;i++){
+      (function(el){
+        el.addEventListener('click',function(){
+          var idx=parseInt(el.getAttribute('data-idx'),10);
+          qs.answers[qs.current]=idx;
+          qs.results[qs.current]=!!item.hotspots[idx].correct;
+          renderQuizItem();
+        });
+      })(marks[i]);
+    }
+  }else if(t==='classify'){
+    var chips=c.querySelectorAll('.qchip');
+    for(i=0;i<chips.length;i++){
+      (function(el){
+        el.addEventListener('click',function(){
+          var idx=parseInt(el.getAttribute('data-idx'),10);
+          qs.selected=(qs.selected===idx)?null:idx;
+          renderQuizItem();
+        });
+      })(chips[i]);
+    }
+    var buckets=c.querySelectorAll('.qbucket');
+    for(i=0;i<buckets.length;i++){
+      (function(el){
+        el.addEventListener('click',function(){
+          if(qs.selected===null||qs.selected===undefined)return;
+          var cat=parseInt(el.getAttribute('data-cat'),10);
+          if(!qs.answers[qs.current])qs.answers[qs.current]={};
+          qs.answers[qs.current][String(qs.selected)]=cat;
+          qs.selected=null;
+          renderQuizItem();
+        });
+      })(buckets[i]);
+    }
+  }else if(t==='sequence'){
+    if(!Array.isArray(qs.answers[qs.current]))qs.answers[qs.current]=[];
+    var schips=c.querySelectorAll('.qseq-pool .qchip');
+    for(i=0;i<schips.length;i++){
+      (function(el){
+        el.addEventListener('click',function(){
+          var idx=parseInt(el.getAttribute('data-idx'),10);
+          var order=qs.answers[qs.current];
+          if(order.length<item.items.length&&order.indexOf(idx)<0){order.push(idx);renderQuizItem();}
+        });
+      })(schips[i]);
+    }
+    var slots=c.querySelectorAll('.qslot.filled');
+    for(i=0;i<slots.length;i++){
+      (function(el){
+        el.addEventListener('click',function(){
+          var pos=parseInt(el.getAttribute('data-pos'),10);
+          qs.answers[qs.current].splice(pos,1);
+          renderQuizItem();
+        });
+      })(slots[i]);
+    }
+    var undo=c.querySelector('#qUndo');
+    if(undo)undo.addEventListener('click',function(){qs.answers[qs.current].pop();renderQuizItem();});
+  }
+  var check=c.querySelector('#qCheck');
+  if(check)check.addEventListener('click',function(){quizSubmitItem(item,t);});
+  var back=c.querySelector('#qBack');
+  if(back)back.addEventListener('click',function(){if(qs.current>0){qs.current--;qs.selected=null;renderQuizItem();}});
+}
+function quizSubmitItem(item,t){
+  var qs=quizState;
+  var ans=qs.answers[qs.current];
+  var correct=false;
+  if(t==='multi'){
+    if(Array.isArray(ans)&&ans.length){
+      correct=JSON.stringify(ans.slice().sort())===JSON.stringify(item.answer.slice().sort());
+    }
+  }else if(t==='sequence'){
+    if(Array.isArray(ans)&&ans.length===item.items.length){
+      correct=JSON.stringify(ans)===JSON.stringify(item.answer);
+    }
+  }else if(t==='classify'){
+    if(ans&&typeof ans==='object'){
+      correct=true;
+      for(var i=0;i<item.items.length;i++){
+        if(ans[String(i)]!==item.items[i].cat)correct=false;
+      }
+      if(Object.keys(ans).length!==item.items.length)correct=false;
+    }
+  }
+  qs.results[qs.current]=correct;
+  renderQuizItem();
+}
+function quizFinish(){
+  var qs=quizState;
+  for(var i=0;i<qs.items.length;i++){
+    if(qs.results[i]===null)qs.results[i]=false;
+  }
+  qs.showResults=true;
+  renderQuizItem();
+}
+function renderQuizResults(c){
+  var qs=quizState,s=SCREENS[cur];
+  var score=0;
+  for(var i=0;i<qs.results.length;i++)if(qs.results[i]===true)score++;
+  var total=qs.items.length;
+  var pct=Math.round(score/total*100);
+  var pass=s.passPercent||80;
+  var passed=pct>=pass;
+
+  var sections=[];
+  for(var k=0;k<5;k++)sections.push({label:SECTION_SHORT[k],correct:0,total:0});
+  for(var j=0;j<qs.items.length;j++){
+    var sec=pcSection(qs.items[j].pc);
+    sections[sec-1].total++;
+    if(qs.results[j]===true)sections[sec-1].correct++;
+  }
+  window.ITF_LAST_QUIZ={pct:pct,score:score,total:total,passed:passed,passPercent:pass,sections:sections};
+
+  var html='<div class="quiz-screen"><div class="quiz-topbar"><div class="qt">'+esc(s.title)+' — Results</div>'+
+    '<div class="qsub">'+score+' / '+total+' correct · '+pass+'% to pass</div></div>';
+  html+='<div class="quiz-results">';
+  html+='<div class="qr-badge '+(passed?'pass':'fail')+'">'+pct+'%<small>'+score+'/'+total+'</small></div>';
+  html+='<div class="qr-msg">'+(passed?'You don pass — well done, my padi.':'Gap wey you find now na gap wey you close before the assessor watch you.')+'</div>';
+  html+='<div class="qr-sub">'+(passed?'You don show strong knowledge across the unit. Carry am go the workshop evidence routes.':'Remediation dey come before retry. Open the Skill Checkpoint, walk back through the doors for the sections wey you miss, then return and retry.')+'</div>';
+  html+='<div class="qr-sections">';
+  for(var m=0;m<sections.length;m++){
+    var st=sections[m];
+    var sp=st.total?Math.round(st.correct/st.total*100):0;
+    html+='<div class="qr-sec"><div class="sl">'+esc(st.label)+'</div><div class="sb"><i style="width:'+sp+'%"></i></div><div class="sv">'+(st.total?st.correct+' / '+st.total:'—')+'</div></div>';
+  }
+  html+='</div><div class="qr-actions">';
+  if(!passed){
+    html+='<button class="qbtn accent" id="qRemediate" type="button">Open Skill Checkpoint</button>';
+    html+='<button class="qbtn primary" id="qRetry" type="button"'+(visited['S39']?'':' disabled title="Remediation before retry — visit the Skill Checkpoint first"')+'>Retry quiz</button>';
+  }
+  html+='<button class="qbtn '+(passed?'primary':'ghost')+'" id="qContinue" type="button">Continue ▶</button>';
+  html+='</div>';
+  if(!passed&&!visited['S39'])html+='<div class="qr-note">Remediation before retry na the rule — the Skill Checkpoint dey open five doors back into the unit.</div>';
+  html+='</div></div>';
+  c.innerHTML=html;
+  var rem=c.querySelector('#qRemediate');
+  if(rem)rem.addEventListener('click',function(){goTo(38);});
+  var retry=c.querySelector('#qRetry');
+  if(retry)retry.addEventListener('click',function(){renderQuiz(c,SCREENS[cur]);});
+  c.querySelector('#qContinue').addEventListener('click',function(){goTo(cur+1);});
+}
+
+/* ── RESOURCES ── */
+function renderResources(c,s){
+  var icons={
+    book:'<svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+    wrench:'<svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>',
+    clipboard:'<svg viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>'
+  };
+  var dl='<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+  var html='<div class="resources-screen"><div class="resources-title">'+esc(s.title)+'</div>'+
+    '<div class="resources-lead">'+esc(s.lead)+'</div><div class="resources-grid">';
+  var rs=s.resources||[];
+  for(var i=0;i<rs.length;i++){
+    var r=rs[i];
+    var ico=i<3?icons.book:(i===3?icons.clipboard:(i===4?icons.clipboard:icons.wrench));
+    html+='<div class="resource-card"><img class="rc-mark" src="brand/itf-logo.png" alt="ITF">';
+    html+='<div class="rc-ico">'+ico+'</div>';
+    html+='<div class="rc-name">'+esc(r.name)+'</div>';
+    html+='<div class="rc-desc">'+esc(r.desc)+'</div>';
+    html+='<a class="rc-dl" href="'+esc(r.file)+'" download>'+dl+' Download</a></div>';
+  }
+  html+='</div></div>';
+  c.innerHTML=html;
+}
+
+/* ── boot ── */
+visited[SCREENS[0].id]=true;
+renderScreen();
+updateStrip();
+})();
+</script>
+<script src="content/ptv3-mount.js"></script>
+</body>
+</html>
